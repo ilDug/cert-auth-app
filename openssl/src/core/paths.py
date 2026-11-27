@@ -18,8 +18,8 @@ class PkiPaths(BaseSettings):
 
     ROOT_CA: Path = PKI / "ca/root"
     INTERMEDIATE_CA: Path = PKI / "ca/intermediate"
-    CLIENTS: Path = PKI / "issued/clients"
-    SERVERS: Path = PKI / "issued/servers"
+    CLIENTS: Path = PKI / "issues/clients"
+    SERVERS: Path = PKI / "issues/servers"
 
     ROOT_PASS: Path = ROOT_CA / "private/passphrase"
     ROOT_KEY: Path = ROOT_CA / "private/root.key"

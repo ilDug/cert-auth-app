@@ -1,6 +1,5 @@
 from typing import Literal
 from pathlib import Path
-from controllers import architect
 from core.config import Settings
 from core.paths import PkiPaths
 from models import LeafCertificateInputModel
