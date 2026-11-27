@@ -1,11 +1,12 @@
-from typing import Literal
+import subprocess
 from pathlib import Path
+from typing import Literal
+
+import core.openssl as cmds
+from controllers.architect import Architect
 from core.config import Settings
 from core.paths import PkiPaths
 from models import LeafCertificateInputModel
-from controllers.architect import Architect
-import core.openssl as cmds
-import subprocess
 
 
 class CertificateAuthority:
@@ -20,7 +21,7 @@ class CertificateAuthority:
         self.type = type
         self.architect = Architect(cnf, paths)
 
-    def issue_certificate(self, cnf: LeafCertificateInputModel):
+    def issue_certificate(self, cnf: LeafCertificateInputModel) -> Path:
         # 0 - Creazione della working directory per il certificato
         wd = self._mk_working_dir(cnf)
         # 1 - generare la configurazione a partire dal template
@@ -35,6 +36,7 @@ class CertificateAuthority:
         crt_path = self._sign_certificate(wd, cnf.common_name, csr_path, ext_path)
         # 6 - emettere il la chain del certificato assieme ai certificati intermedi
         chain_path = self._chain_certificate(wd, cnf.common_name, crt_path)
+        return chain_path
 
     def _mk_working_dir(self, model: LeafCertificateInputModel) -> Path:
         wd = (

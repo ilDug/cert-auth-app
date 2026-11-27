@@ -1,9 +1,11 @@
+import subprocess
+from pathlib import Path
+
 from icecream import ic
+
+import core.openssl as cmds
 from core.config import Settings
 from core.paths import PkiPaths
-import core.openssl as cmds
-from pathlib import Path
-import subprocess
 
 
 class CABuilder:
@@ -25,7 +27,7 @@ class CABuilder:
         cmd = cmds.parse_cmd(cmds.PRIVATEKEY_GEN, values)
         subprocess.run(cmd, check=True)
 
-    def set_passphrase(self, destination: Path, passphrase: str = None):
+    def set_passphrase(self, destination: Path, passphrase: str | None = None):
         # se la passprhase è menod di 24 caratteri , raise un errore
         if passphrase is not None and len(passphrase) < 24:
             raise ValueError("Passphrase must be at least 24 characters long.")
@@ -92,7 +94,7 @@ class RootCABuilder(CABuilder):
         self.generate_private_key()
         self.issue_selfsigned_root_certificate()
 
-    def set_passphrase(self, passphrase: str = None):
+    def set_passphrase(self, passphrase: str | None = None):
         super().set_passphrase(self.paths.ROOT_PASS, passphrase)
 
     def generate_private_key(self):
@@ -150,7 +152,7 @@ class IntermediateCABuilder(CABuilder):
         self.issue_intermediate_certificate()
         self.verify_intermediate_certificate()
 
-    def set_passphrase(self, passphrase: str = None):
+    def set_passphrase(self, passphrase: str | None = None):
         super().set_passphrase(self.paths.INTERMEDIATE_PASS, passphrase)
 
     def generate_private_key(self):

@@ -1,8 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Literal
 
-from fastapi import Depends
 from icecream import ic
 from pydantic_settings import BaseSettings, SettingsConfigDict
 

@@ -1,12 +1,14 @@
-from core.paths import PkiPaths
-from core.config import Settings
 from pathlib import Path
 from string import Template
+
+from core.config import Settings
+from core.paths import PkiPaths
 from models import (
-    RootCertificateInputModel,
     IntermediateCertificateInputModel,
     LeafCertificateInputModel,
+    RootCertificateInputModel,
 )
+
 
 class Architect:
     """Configurator class for generating OpenSSL configuration files and extensions."""

@@ -1,18 +1,18 @@
+from controllers.architect import Architect
+from controllers.builder import IntermediateCABuilder, RootCABuilder
+from controllers.scaffolder import Scaffolder
 from core.config import get_settings
 from core.paths import get_settings as get_paths
-from controllers.scaffolder import Scaffolder
-from controllers.builder import IntermediateCABuilder, RootCABuilder
-from controllers.architect import Architect
 from models import (
-    RootCertificateInputModel,
     IntermediateCertificateInputModel,
-    LeafCertificateInputModel,
+    RootCertificateInputModel,
 )
-from controllers.issuer import CertificateAuthority
+
 
 def main():
-    settings = get_settings()
-    paths = get_paths()
+    pass
+    # settings = get_settings()
+    # paths = get_paths()
 
     # cert_config = LeafCertificateInputModel(
     #     common_name="dag.com",

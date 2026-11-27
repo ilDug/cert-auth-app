@@ -1,6 +1,7 @@
+import shutil
+
 from core.config import Settings
 from core.paths import PkiPaths
-import shutil
 
 
 class Scaffolder:
