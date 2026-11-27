@@ -1,10 +1,10 @@
 from typing import Literal
 from pathlib import Path
-from controllers import configurator
+from controllers import architect
 from core.config import Settings
 from core.paths import PkiPaths
 from models import LeafCertificateInputModel
-from controllers.configurator import Configurator
+from controllers.architect import Architect
 import core.openssl as cmds
 import subprocess
 
@@ -19,15 +19,15 @@ class CertificateAuthority:
         self.settings = cnf
         self.paths = paths
         self.type = type
-        self.configurator = Configurator(cnf, paths)
+        self.architect = Architect(cnf, paths)
 
     def issue_certificate(self, cnf: LeafCertificateInputModel):
         # 0 - Creazione della working directory per il certificato
         wd = self._mk_working_dir(cnf)
         # 1 - generare la configurazione a partire dal template
-        cnf_path = self._compile_config(self.configurator, cnf, wd)
+        cnf_path = self._compile_config(self.architect, cnf, wd)
         # 2 - generare extensioni per il certificato (alt_names, ecc.)
-        ext_path = self._compile_extensions(self.configurator, cnf, wd)
+        ext_path = self._compile_extensions(self.architect, cnf, wd)
         # 3 - generare la chiave privata per il certificato (senza passphrase)
         key_path = self._generate_private_key(wd, cnf.common_name)
         # 4 - generare la richiesta di firma del certificato (CSR)
@@ -46,17 +46,17 @@ class CertificateAuthority:
         return wd
 
     def _compile_config(
-        self, compiler: Configurator, model: LeafCertificateInputModel, wd: Path
+        self, architect: Architect, model: LeafCertificateInputModel, wd: Path
     ) -> Path:
-        return compiler.compile_leaf_config(model, output_dir=wd)
+        return architect.leaf_config(model, output_dir=wd)
 
     def _compile_extensions(
-        self, compiler: Configurator, model: LeafCertificateInputModel, wd: Path
+        self, architect: Architect, model: LeafCertificateInputModel, wd: Path
     ) -> Path:
         if self.type == "SERVER":
-            return compiler.compile_server_extensions(model, output_dir=wd)
+            return architect.server_extensions(model, output_dir=wd)
         else:
-            return compiler.compile_client_extensions(model, output_dir=wd)
+            return architect.client_extensions(model, output_dir=wd)
 
     def _generate_private_key(self, wd: Path, name: str, bits: int = 2048) -> Path:
         key_path = wd / f"{name}.key"

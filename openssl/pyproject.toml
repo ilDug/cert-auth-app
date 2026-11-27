@@ -9,6 +9,7 @@ authors = [
 ]
 dependencies = [
     "aiofiles>=25.1.0",
+    "cryptography>=50.0.2",
     "fastapi[standard]>=0.165.0",
     "icecream>=2.2.0",
 ]
