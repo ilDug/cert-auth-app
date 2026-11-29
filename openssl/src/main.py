@@ -1,3 +1,4 @@
+from icecream import ic
 from controllers.architect import Architect
 from controllers.builder import IntermediateCABuilder, RootCABuilder
 from controllers.scaffolder import Scaffolder
@@ -9,6 +10,7 @@ from models import (
     LeafCertificateInputModel,
 )
 from controllers.issuer import CertificateAuthority
+from controllers.pki import Pki
 
 def main():
     pass
@@ -16,18 +18,20 @@ def main():
     paths = get_paths()
 
     cert_config = LeafCertificateInputModel(
-        common_name="dag.com",
+        common_name="ek.com",
         country="IT",
-        state="Lombardy",
-        locality="Milan",
-        organization="DagTech",
+        state="Lazio",
+        locality="Rome",
+        organization="EURO-K",
         organizational_unit="IT",
         days=20,
         wildcard=True,
-        alt_names=["dag.com", "www.dag.com"],
     )
     ca = CertificateAuthority(settings, paths)
     ca.issue_certificate(cert_config)
+    pki = Pki(paths)
+    certificates = pki.list_certificates()
+    ic(certificates)
 
     # install_pki(settings, paths)
     # build_root_ca(settings, paths)

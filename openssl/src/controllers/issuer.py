@@ -33,7 +33,9 @@ class CertificateAuthority:
         # 4 - generare la richiesta di firma del certificato (CSR)
         csr_path = self._issue_csr(wd, cnf.common_name, cnf_path, key_path)
         # 5 - firmare la richiesta con l'autorità di certificazione appropriata ed emettere il certificato
-        crt_path = self._sign_certificate(wd, cnf.common_name, csr_path, ext_path)
+        crt_path = self._sign_certificate(
+            wd, cnf.common_name, csr_path, ext_path, cnf.days
+        )
         # 6 - emettere il la chain del certificato assieme ai certificati intermedi
         chain_path = self._chain_certificate(wd, cnf.common_name, crt_path)
         return chain_path

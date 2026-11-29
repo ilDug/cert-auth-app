@@ -1,5 +1,17 @@
+from enum import IntEnum, auto
+from models.certificate import CertificateDBRecord
 from core.paths import PkiPaths
 from typing import Literal
+from datetime import datetime
+
+
+class CertificateType(IntEnum):
+    STATUS = 0
+    EXP_DATE = 1
+    REVOCATION_DATE = 2
+    SERIAL = 3
+    FILENAME_UNKNOWN = 4
+    DISTINGUISHED_NAME = 5
 
 
 class Pki:
@@ -7,7 +19,29 @@ class Pki:
         self.paths = paths
 
     def list_certificates(self, type: Literal["SERVER", "CLIENT"] = "SERVER"):
-        raise NotImplementedError("Listing server certificates is not implemented yet.")
+        with (self.paths.INTERMEDIATE_CA / "index.txt").open("r") as db:
+            lines = [line.strip() for line in db.readlines()]
+            items = [line.split("\t") for line in lines]
+            records = [self._parse_db_record(item) for item in items]
+            return records
+
+    def _convert_date(self, raw: str):
+        try:
+            return datetime.strptime(raw, "%y%m%d%H%M%SZ")
+        except (ValueError, TypeError):
+            return None
+
+    def _parse_db_record(self, item: list[str]) -> CertificateDBRecord:
+        values = {
+            "status": item[CertificateType.STATUS],
+            "exp_date": self._convert_date(item[CertificateType.EXP_DATE]),
+            "revocation_date": self._convert_date(
+                item[CertificateType.REVOCATION_DATE]
+            ),
+            "serial": item[CertificateType.SERIAL],
+            "distinguished_name": item[CertificateType.DISTINGUISHED_NAME],
+        }
+        return CertificateDBRecord(**values)
 
     def list_keys(self, type: Literal["SERVER", "CLIENT"] = "SERVER"):
         raise NotImplementedError("Listing client keys is not implemented yet.")
