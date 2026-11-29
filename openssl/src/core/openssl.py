@@ -29,10 +29,7 @@ CSR_VERIFY = "openssl req -in {csrpath} -noout -verify -text"
 # PUBLICKEY_FROM_KEY_SHOW = (
 #     "openssl pkey -in {keypath} -pubout -noout -text -passin file:{passphrasepath}"
 # )
-
-CRT_SIGN_SERVER = "openssl ca -config {intermediateconfigpath} -batch -notext -verbose -extfile {extpath} -extensions server_cert -days {days} -md sha256 -in {csrpath} -out {output} -passin file:{intermediatepassphrasepath}"
-
-CRT_SIGN_CLIENT = "openssl ca -config {intermediateconfigpath} -batch -notext -verbose -extfile {extpath} -extensions client_cert -days {days} -md sha256 -in {csrpath} -out {output} -passin file:{intermediatepassphrasepath}"
+CRT_SIGN = "openssl ca -config {intermediateconfigpath} -batch -notext -verbose -extfile {extpath} -extensions {extension} -md sha256 -in {csrpath} -passin file:{intermediatepassphrasepath} -out {output}"
 
 # comando per visualizzare i dettagli del certificato
 CRT_SHOW = "openssl x509 -in {crtpath} -noout -text"

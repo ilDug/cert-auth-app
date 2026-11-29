@@ -6,27 +6,28 @@ from core.paths import get_settings as get_paths
 from models import (
     IntermediateCertificateInputModel,
     RootCertificateInputModel,
+    LeafCertificateInputModel,
 )
-
+from controllers.issuer import CertificateAuthority
 
 def main():
     pass
-    # settings = get_settings()
-    # paths = get_paths()
+    settings = get_settings()
+    paths = get_paths()
 
-    # cert_config = LeafCertificateInputModel(
-    #     common_name="dag.com",
-    #     country="IT",
-    #     state="Lombardy",
-    #     locality="Milan",
-    #     organization="DagTech",
-    #     organizational_unit="IT",
-    #     days=20,
-    #     wildcard=True,
-    #     alt_names=["dag.com", "www.dag.com"],
-    # )
-    # ca = CertificateAuthority(settings, paths)
-    # ca.issue_certificate(cert_config)
+    cert_config = LeafCertificateInputModel(
+        common_name="dag.com",
+        country="IT",
+        state="Lombardy",
+        locality="Milan",
+        organization="DagTech",
+        organizational_unit="IT",
+        days=20,
+        wildcard=True,
+        alt_names=["dag.com", "www.dag.com"],
+    )
+    ca = CertificateAuthority(settings, paths)
+    ca.issue_certificate(cert_config)
 
     # install_pki(settings, paths)
     # build_root_ca(settings, paths)

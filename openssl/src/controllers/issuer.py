@@ -93,15 +93,21 @@ class CertificateAuthority:
             "intermediateconfigpath": self.paths.INTERMEDIATE_CONF,
             "intermediatepassphrasepath": self.paths.INTERMEDIATE_PASS,
         }
-        if days is not None:
-            values["days"] = days
 
+        # seleziona l'estensione corretta in base al tipo di certificato
         if self.type == "SERVER":
-            cmd = cmds.parse_cmd(cmds.CRT_SIGN_SERVER, values)
+            values["extension"] = "server_cert"
         elif self.type == "CLIENT":
-            cmd = cmds.parse_cmd(cmds.CRT_SIGN_CLIENT, values)
-        else:
-            raise ValueError(f"Unsupported certificate type: {self.type}")
+            values["extension"] = "client_cert"
+
+        # general la lista dei comandi per la firma del certificato
+        cmd = cmds.parse_cmd(cmds.CRT_SIGN, values)
+
+        # aggiunge l'opzione -days se specificata
+        if days is not None:
+            cmd.append("-days")
+            cmd.append(str(days))
+
         subprocess.run(cmd, check=True)
         return output_path
 
