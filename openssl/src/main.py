@@ -59,8 +59,7 @@ def main():
     # ca.issue_certificate(cert3)
 
     pki = Pki(paths)
-    certificates = pki.list_certificates()
-    ic(certificates)
+    pki.list_certificates()
 
 
 ###############################################################################

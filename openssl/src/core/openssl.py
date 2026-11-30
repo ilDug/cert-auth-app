@@ -37,6 +37,8 @@ CRT_SHOW = "openssl x509 -in {crtpath} -noout -text"
 # comando per verificare un certificato rispetto a un certificato CA
 CRT_VERIFY = "openssl verify -CAfile {CAcrtpath} {crtpath}"
 
+CRT_DETAILS = "openssl x509 -in {crtpath} -noout -serial -sha256 -fingerprint -enddate -subject -ext subjectAltName -nameopt compat -dateopt iso_8601"
+
 # mostra la chiave pubblica in formato PEM a partire dal certificato
 PUBLICKEY_FROM_CRT_SHOW = "openssl x509 -in {crtpath} -pubkey -noout"
 
