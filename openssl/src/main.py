@@ -17,7 +17,11 @@ def main():
     settings = get_settings()
     paths = get_paths()
 
-    cert_config = LeafCertificateInputModel(
+    # install_pki(settings, paths)
+    # build_root_ca(settings, paths)
+    # build_intermediate_ca(settings, paths)
+
+    cert1 = LeafCertificateInputModel(
         common_name="ek.com",
         country="IT",
         state="Lazio",
@@ -27,15 +31,36 @@ def main():
         days=20,
         wildcard=True,
     )
-    ca = CertificateAuthority(settings, paths)
-    ca.issue_certificate(cert_config)
+    cert2 = LeafCertificateInputModel(
+        common_name="dag.com",
+        country="IT",
+        state="Lombardia",
+        locality="Milano",
+        organization="DagTeccccc",
+        organizational_unit="IT",
+        wildcard=False,
+    )
+    cert3 = LeafCertificateInputModel(
+        common_name="example.com",
+        country="IT",
+        state="Emilia-Romagna",
+        locality="Bologna",
+        organization="ExampleOrg",
+        organizational_unit="IT",
+        wildcard=True,
+        days=90,
+        alt_names=["www.example.com", "app.example.com"],
+    )
+
+    # ca = CertificateAuthority(settings, paths)
+
+    # ca.issue_certificate(cert1)
+    # ca.issue_certificate(cert2)
+    # ca.issue_certificate(cert3)
+
     pki = Pki(paths)
     certificates = pki.list_certificates()
     ic(certificates)
-
-    # install_pki(settings, paths)
-    # build_root_ca(settings, paths)
-    # build_intermediate_ca(settings, paths)
 
 
 ###############################################################################

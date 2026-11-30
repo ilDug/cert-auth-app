@@ -21,7 +21,23 @@ class CertificateAuthority:
         self.type = type
         self.architect = Architect(cnf, paths)
 
-    def issue_certificate(self, cnf: LeafCertificateInputModel) -> Path:
+    def issue_certificate(
+        self, cnf: LeafCertificateInputModel, force: bool = False
+    ) -> Path:
+        """Issue a certificate based on the provided input model.
+
+        Args:
+            cnf (LeafCertificateInputModel): The input model containing certificate details.
+            force (bool, optional): If True, overwrite existing certificate. Defaults to False.
+
+        Returns:
+            Path: The path to the issued certificate chain.
+        """
+
+        # Check if the certificate already exists
+        if self.cn_exists(cnf.common_name) and not force:
+            raise FileExistsError(f"Certificate for {cnf.common_name} already exists.")
+
         # 0 - Creazione della working directory per il certificato
         wd = self._mk_working_dir(cnf)
         # 1 - generare la configurazione a partire dal template
@@ -39,6 +55,61 @@ class CertificateAuthority:
         # 6 - emettere il la chain del certificato assieme ai certificati intermedi
         chain_path = self._chain_certificate(wd, cnf.common_name, crt_path)
         return chain_path
+
+    def cn_exists(self, cn: str) -> bool:
+        """Check if a certificate with the given common name exists."""
+        folder = self.paths.SERVERS if self.type == "SERVER" else self.paths.CLIENTS
+        path = folder / cn
+        return (path / f"{cn}.crt").exists()
+
+    # def certificate_info(self, cn: str) -> dict[str, str] | None:
+    #     """Read the certificate named after ``cn`` and return its metadata."""
+    #     certificate_path = (
+    #         (self.paths.SERVERS if self.type == "SERVER" else self.paths.CLIENTS)
+    #         / cn
+    #         / f"{cn}.crt"
+    #     )
+    #     if not certificate_path.is_file():
+    #         return None
+
+    #     result = subprocess.run(
+    #         [
+    #             "openssl",
+    #             "x509",
+    #             "-in",
+    #             str(certificate_path),
+    #             "-noout",
+    #             "-subject",
+    #             "-issuer",
+    #             "-dates",
+    #             "-serial",
+    #             "-fingerprint",
+    #             "-sha256",
+    #             "-ext",
+    #             "subjectAltName",
+    #         ],
+    #         check=True,
+    #         capture_output=True,
+    #         text=True,
+    #     )
+
+    #     info: dict[str, str] = {}
+    #     reading_alt_names = False
+    #     for line in result.stdout.splitlines():
+    #         line = line.strip()
+    #         if not line:
+    #             continue
+    #         if line.startswith("X509v3 Subject Alternative Name:"):
+    #             reading_alt_names = True
+    #             continue
+    #         if reading_alt_names:
+    #             info["subject_alt_name"] = line
+    #             reading_alt_names = False
+    #             continue
+    #         key, separator, value = line.partition("=")
+    #         if separator:
+    #             info[key.strip().lower().replace(" ", "_")] = value.strip()
+    #     return info
 
     def _mk_working_dir(self, model: LeafCertificateInputModel) -> Path:
         wd = (
