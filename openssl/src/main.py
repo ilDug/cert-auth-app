@@ -60,9 +60,8 @@ async def main():
     # ca.issue_certificate(cert3)
 
     pki = Pki(paths)
-    await pki.list_certificates()
-    for k in pki.list_keys():
-        ic(k)
+    certs = await pki.list_certificates()
+    ic(certs)
 
 
 ###############################################################################

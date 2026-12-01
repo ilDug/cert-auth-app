@@ -1,3 +1,4 @@
+from curses.ascii import ctrl
 from enum import IntEnum, auto
 import asyncio
 
@@ -28,7 +29,7 @@ class Pki:
 
         def get_certificate_details(subject_name: str):
             ctrl = CertificateController(common_name=subject_name, paths=self.paths)
-            return ctrl.details()
+            return ctrl.get_certificate(with_pem_output=False)
 
         loop = asyncio.get_event_loop()
         certificates = await asyncio.gather(
@@ -46,6 +47,19 @@ class Pki:
             for x in directory.iterdir()
             if (x.is_dir() and (x / f"{x.name}.key").exists())
         ]
+
+    def delete_certificate(self, common_name: str):
+        # remove files of the certificate and the associated directory
+        CertificateController(common_name=common_name, paths=self.paths).delete()
+        # update database to remove the record of the deleted certificate
+        db = self.paths.INTERMEDIATE_CA / "index.txt"
+        if db.exists():
+            with db.open("r") as f:
+                lines = f.readlines()
+            with db.open("w") as f:
+                for line in lines:
+                    if common_name not in line:
+                        f.write(line)
 
     def export(self):
         raise NotImplementedError(

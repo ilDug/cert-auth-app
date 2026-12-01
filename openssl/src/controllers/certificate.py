@@ -4,7 +4,8 @@ import subprocess
 from datetime import datetime
 from icecream import ic
 from enum import IntEnum
-from models.certificate import Certificate
+import shutil
+from models.certificate import Certificate, CertificateInfo
 
 
 class ROWS(IntEnum):
@@ -25,12 +26,20 @@ class CertificateController:
         self.key_path = self.path / f"{self.common_name}.key"
         self.chain_path = self.path / f"{self.common_name}.fullchain.crt"
 
-    def details(self) -> Certificate:
+        if any(
+            not x.exists()
+            for x in [self.path, self.crt_path, self.key_path, self.chain_path]
+        ):
+            raise FileNotFoundError(
+                f"Certificate files for {self.common_name} are missing."
+            )
+
+    def get_certificate(self, with_pem_output: bool = False) -> CertificateInfo:
         cmd = cmds.parse_cmd(cmds.CRT_DETAILS, {"crtpath": str(self.crt_path)})
         result = subprocess.run(cmd, check=True, capture_output=True, text=True)
         lines = result.stdout.splitlines()
         exp_date = self._parse_notafter(lines[ROWS.NOTAFTER])
-        crt = Certificate(
+        info = CertificateInfo(
             common_name=self.common_name,
             serial=self._parse_serial(lines[ROWS.SERIAL]),
             fingerprint=self._parse_fingerprint(lines[ROWS.FINGERPRINT]),
@@ -39,8 +48,11 @@ class CertificateController:
             subject=self._parse_subject(lines[ROWS.SUBJECT]),
             alt_names=self._parse_altnames(lines[ROWS.ALTNAME_LIST]),
         )
-        return crt
-
+        return (
+            info
+            if not with_pem_output
+            else Certificate(**info.model_dump(), path=self.path)
+        )
 
     def _parse_serial(self, line: str) -> int:
         return int(line.strip().split("=").pop())
@@ -66,3 +78,8 @@ class CertificateController:
 
     def _is_expired(self, exp_date: datetime) -> bool:
         return datetime.now() > exp_date
+
+    def delete(self) -> None:
+        # rimuove i files del certificato e la directory associata
+        if self.path.exists():
+            shutil.rmtree(self.path)
