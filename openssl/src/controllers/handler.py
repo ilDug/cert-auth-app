@@ -17,7 +17,7 @@ class ROWS(IntEnum):
     ALTNAME_LIST = 5
 
 
-class CertificateController:
+class CertHandler:
 
     def __init__(self, common_name: str, paths: PkiPaths):
         self.common_name = common_name

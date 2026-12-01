@@ -54,12 +54,6 @@ class CertificateInfo(BaseModel):
         return self.model_dump(by_alias=True)
 
 
-# def get_cert_PEM(v: str | None, info: ValidationInfo) -> str | None:
-#     if v is None:
-#         print(info)
-#         return f"--- BEGIN CERTIFICATE ---\n{v}\n--- END CERTIFICATE ---"
-
-
 class Certificate(CertificateInfo):
     """Represents a certificate including PEM-encoded full chain,  keys and full detail representation."""
 
