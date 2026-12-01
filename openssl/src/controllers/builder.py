@@ -24,7 +24,7 @@ class CABuilder:
             "bits": str(bits),
             "output": str(destination),
         }
-        cmd = cmds.parse_cmd(cmds.PRIVATEKEY_GEN, values)
+        cmd = cmds.parse_cmd(cmds.KEY_GEN_PROTECTED, values)
         subprocess.run(cmd, check=True)
 
     def set_passphrase(self, destination: Path, passphrase: str | None = None):
@@ -53,35 +53,6 @@ class CABuilder:
             )
 
             destination.write_text(phrase)
-
-        # destination.chmod(0o600)
-
-    # def display_privatekey_details(self, keypath: Path, passphrasepath: Path) -> str:
-    #     cmd = cmds.parse_cmd(
-    #         cmds.PRIVATEKEY_SHOW,
-    #         {"keypath": keypath, "passphrasepath": passphrasepath},
-    #     )
-    #     result = subprocess.run(cmd, check=True, capture_output=True, text=True)
-    #     ic(result.stdout)
-    #     return result.stdout
-
-    # def show_publickey(self, crtpath: Path) -> str:
-    #     cmd = cmds.parse_cmd(cmds.PUBLICKEY_FROM_CRT_SHOW, {"crtpath": crtpath})
-    #     result = subprocess.run(cmd, check=True, capture_output=True, text=True)
-    #     ic(result.stdout)
-    #     return result.stdout
-
-    # def show_certificate(self, crtpath: Path, pem: bool = False) -> str:
-    # if pem:
-    #     crt = crtpath.read_text()
-    #     print(crt)
-    #     return crt
-
-    # cmd = cmds.parse_cmd(cmds.CRT_SHOW, {"crtpath": crtpath})
-    # crt = subprocess.run(cmd, check=True, capture_output=True, text=True)
-    # ic(crt.stdout)
-    # return crt.stdout
-
 
 ####################################################################################
 class RootCABuilder(CABuilder):
@@ -126,18 +97,6 @@ class RootCABuilder(CABuilder):
         cmd = cmds.parse_cmd(cmds.ROOT_CRT_GEN, values)
 
         subprocess.run(cmd, check=True)
-
-    # def show_certificate(self, pem: bool = False):
-    #     return super().show_certificate(self.paths.ROOT_CRT, pem=pem)
-
-    # def display_privatekey_details(self):
-    #     return super().display_privatekey_details(
-    #         self.paths.ROOT_KEY, self.paths.ROOT_PASS
-    #     )
-
-    # def show_publickey(self) -> str:
-    #     return super().show_publickey(self.paths.ROOT_CRT)
-
 
 ####################################################################################
 class IntermediateCABuilder(CABuilder):

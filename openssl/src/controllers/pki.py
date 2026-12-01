@@ -1,12 +1,13 @@
 import asyncio
 from enum import IntEnum
+import subprocess
 from typing import Literal
 from pathlib import Path
 import zipfile
 from controllers.handler import CertHandler
 from core.paths import PkiPaths
 from datetime import datetime
-
+import core.openssl as cmds
 
 class CertificateType(IntEnum):
     STATUS = 0
@@ -101,3 +102,10 @@ class Pki:
             archive.printdir()
 
         return zip_path
+
+    def show_issuer(self):
+        """Show the issuer INTERMEDIATE CA certificate details."""
+
+        crt = self.path.INTERMEDIATE_CRT
+        cmd = cmds.parse_cmd(cmds.CRT_SHOW, {"crtpath": crt})
+        return subprocess.run(cmd, capture_output=True, text=True).stdout

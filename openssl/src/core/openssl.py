@@ -12,12 +12,7 @@ def parse_cmd(cmd: str, values: dict[str, str]) -> list[str]:
 # openssl rand -base64 32 | tr -d '/.+'
 PASSPHRASE = "openssl rand -base64 32"
 
-PRIVATEKEY_GEN = "openssl genpkey -algorithm RSA -aes-256-cbc -pass pass:{passphrase} -pkeyopt rsa_keygen_bits:{bits} -out {output}"
-
-# mostra i dettagli del della chiave privata
-PRIVATEKEY_SHOW = (
-    "openssl pkey -in {keypath} -passin file:{passphrasepath} -noout -text"
-)
+KEY_GEN_PROTECTED = "openssl genpkey -algorithm RSA -aes-256-cbc -pass pass:{passphrase} -pkeyopt rsa_keygen_bits:{bits} -out {output}"
 
 KEY_GEN = "openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:{bits} -out {output}"
 
