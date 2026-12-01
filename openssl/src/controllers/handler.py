@@ -2,11 +2,11 @@ import shutil
 import subprocess
 from datetime import datetime
 from enum import IntEnum
-
+from typing import Literal
 import core.openssl as cmds
 from core.paths import PkiPaths
 from models.certificate import Certificate, CertificateInfo
-
+from pathlib import Path
 
 class ROWS(IntEnum):
     SERIAL = 0
@@ -19,22 +19,24 @@ class ROWS(IntEnum):
 
 class CertHandler:
 
-    def __init__(self, common_name: str, paths: PkiPaths):
+    def __init__(self, common_name: str, wd: Path):
         self.common_name = common_name
-        self.path = paths.SERVERS / common_name
-        self.crt_path = self.path / f"{self.common_name}.crt"
-        self.key_path = self.path / f"{self.common_name}.key"
-        self.chain_path = self.path / f"{self.common_name}.fullchain.crt"
+        self.dir = wd / common_name
+        self.crt_path = self.dir / f"{self.common_name}.crt"
+        self.key_path = self.dir / f"{self.common_name}.key"
+        self.chain_path = self.dir / f"{self.common_name}.fullchain.crt"
 
         if any(
             not x.exists()
-            for x in [self.path, self.crt_path, self.key_path, self.chain_path]
+            for x in [self.dir, self.crt_path, self.key_path, self.chain_path]
         ):
             raise FileNotFoundError(
                 f"Certificate files for {self.common_name} are missing."
             )
 
-    def get_certificate(self, with_pem_output: bool = False) -> CertificateInfo:
+    def get_certificate(
+        self, with_pem_output: bool = False
+    ) -> CertificateInfo | Certificate:
         cmd = cmds.parse_cmd(cmds.CRT_DETAILS, {"crtpath": str(self.crt_path)})
         result = subprocess.run(cmd, check=True, capture_output=True, text=True)
         lines = result.stdout.splitlines()
@@ -51,7 +53,7 @@ class CertHandler:
         return (
             info
             if not with_pem_output
-            else Certificate(**info.model_dump(), path=self.path)
+            else Certificate(**info.model_dump(), path=self.dir)
         )
 
     def _parse_serial(self, line: str) -> int:
@@ -81,5 +83,5 @@ class CertHandler:
 
     def delete(self) -> None:
         # rimuove i files del certificato e la directory associata
-        if self.path.exists():
-            shutil.rmtree(self.path)
+        if self.dir.exists():
+            shutil.rmtree(self.dir)

@@ -1,10 +1,9 @@
 import asyncio
 from enum import IntEnum
 from typing import Literal
-
+from pathlib import Path
 from controllers.handler import CertHandler
 from core.paths import PkiPaths
-
 
 class CertificateType(IntEnum):
     STATUS = 0
@@ -16,39 +15,34 @@ class CertificateType(IntEnum):
 
 
 class Pki:
-    def __init__(self, paths: PkiPaths):
-        self.paths = paths
 
-    async def list_certificates(self, type: Literal["SERVER", "CLIENT"] = "SERVER"):
-        directory = self.paths.SERVERS if type == "SERVER" else self.paths.CLIENTS
-        subjects = [x for x in directory.iterdir() if x.is_dir()]
+    def __init__(self, path: PkiPaths, typ: Literal["SERVER", "CLIENT"]):
+        self.path = path
+        self.wd = path.SERVERS if typ == "SERVER" else path.CLIENTS
+
+    async def list_certificates(self):
+        subjects = [x.name for x in self.wd.iterdir() if x.is_dir()]
 
         def get_certificate_details(subject_name: str):
-            ctrl = CertHandler(common_name=subject_name, paths=self.paths)
+            ctrl = CertHandler(common_name=subject_name, wd=self.wd)
             return ctrl.get_certificate(with_pem_output=False)
 
-        loop = asyncio.get_event_loop()
-        certificates = await asyncio.gather(
-            *[
-                loop.run_in_executor(None, get_certificate_details, s.name)
-                for s in subjects
-            ]
+        return await asyncio.gather(
+            *(asyncio.to_thread(get_certificate_details, s) for s in subjects)
         )
-        return certificates
 
-    def list_keys(self, type: Literal["SERVER", "CLIENT"] = "SERVER"):
-        directory = self.paths.SERVERS if type == "SERVER" else self.paths.CLIENTS
+    def list_keys(self):
         return [
             x.name
-            for x in directory.iterdir()
+            for x in self.wd.iterdir()
             if (x.is_dir() and (x / f"{x.name}.key").exists())
         ]
 
     def delete_certificate(self, common_name: str):
         # remove files of the certificate and the associated directory
-        CertHandler(common_name=common_name, paths=self.paths).delete()
+        CertHandler(common_name=common_name, wd=self.wd).delete()
         # update database to remove the record of the deleted certificate
-        db = self.paths.INTERMEDIATE_CA / "index.txt"
+        db = self.path.INTERMEDIATE_CA / "index.txt"
         if db.exists():
             with db.open("r") as f:
                 lines = f.readlines()

@@ -60,7 +60,7 @@ async def main():
     # ca.issue_certificate(cert2)
     # ca.issue_certificate(cert3)
 
-    pki = Pki(paths)
+    pki = Pki(paths, "SERVER")
     certs = await pki.list_certificates()
     ic(certs)
 
