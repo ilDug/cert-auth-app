@@ -11,8 +11,9 @@ from models import (
 )
 from controllers.issuer import CertificateAuthority
 from controllers.pki import Pki
+import asyncio
 
-def main():
+async def main():
     pass
     settings = get_settings()
     paths = get_paths()
@@ -59,7 +60,9 @@ def main():
     # ca.issue_certificate(cert3)
 
     pki = Pki(paths)
-    pki.list_certificates()
+    await pki.list_certificates()
+    for k in pki.list_keys():
+        ic(k)
 
 
 ###############################################################################
@@ -107,4 +110,4 @@ def install_pki(settings, paths):
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
