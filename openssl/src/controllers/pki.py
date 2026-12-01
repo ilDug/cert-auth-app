@@ -2,11 +2,11 @@ import asyncio
 from enum import IntEnum
 from typing import Literal
 from pathlib import Path
-import os
 import zipfile
 from controllers.handler import CertHandler
 from core.paths import PkiPaths
 from datetime import datetime
+
 
 class CertificateType(IntEnum):
     STATUS = 0
@@ -18,12 +18,24 @@ class CertificateType(IntEnum):
 
 
 class Pki:
+    """PKI controller performing operations on certificates.
+
+    This controller allows listing, deleting, and exporting certificates,
+    as well as downloading the root CA certificate, key, and password.
+
+    Args:
+        path (PkiPaths): The paths related to the PKI structure.
+        typ (Literal["SERVER", "CLIENT"]): The type of certificates to manage.
+    """
 
     def __init__(self, path: PkiPaths, typ: Literal["SERVER", "CLIENT"]):
+
         self.path = path
         self.wd = path.SERVERS if typ == "SERVER" else path.CLIENTS
 
     async def list_certificates(self):
+        """List all certificates in the PKI issues TYPE folder."""
+
         subjects = [x.name for x in self.wd.iterdir() if x.is_dir()]
 
         def get_certificate_details(subject_name: str):
@@ -42,6 +54,8 @@ class Pki:
         ]
 
     def delete_certificate(self, common_name: str):
+        """Delete a certificate and its associated files and folder."""
+
         # remove files of the certificate and the associated directory
         CertHandler(common_name=common_name, wd=self.wd).delete()
         # update database to remove the record of the deleted certificate
@@ -70,6 +84,20 @@ class Pki:
         return zip_path
 
     def download_root(self):
-        raise NotImplementedError(
-            "Downloading root certificate is not implemented yet."
-        )
+        """Download the root CA certificate, key, and password as a zip file."""
+
+        zip_name = "root-ca.zip"
+        zip_path = Path("/tmp") / zip_name
+
+        with zipfile.ZipFile(zip_path, "w") as archive:
+            for file in [
+                self.path.ROOT_CRT,
+                self.path.ROOT_KEY,
+                self.path.ROOT_PASS,
+            ]:
+                archive.write(file, arcname=file.name)
+
+        with zipfile.ZipFile(zip_path, mode="r") as archive:
+            archive.printdir()
+
+        return zip_path
