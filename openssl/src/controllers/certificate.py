@@ -1,10 +1,10 @@
-from core.paths import PkiPaths
-import core.openssl as cmds
+import shutil
 import subprocess
 from datetime import datetime
-from icecream import ic
 from enum import IntEnum
-import shutil
+
+import core.openssl as cmds
+from core.paths import PkiPaths
 from models.certificate import Certificate, CertificateInfo
 
 

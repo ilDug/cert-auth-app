@@ -1,13 +1,9 @@
-from curses.ascii import ctrl
-from enum import IntEnum, auto
 import asyncio
-
-from icecream import ic
-from models.certificate import CertificateDBRecord
-from core.paths import PkiPaths
+from enum import IntEnum
 from typing import Literal
-from datetime import datetime
+
 from controllers.certificate import CertificateController
+from core.paths import PkiPaths
 
 
 class CertificateType(IntEnum):

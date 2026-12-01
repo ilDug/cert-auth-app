@@ -1,20 +1,21 @@
+import asyncio
+
 from icecream import ic
+
 from controllers.architect import Architect
 from controllers.builder import IntermediateCABuilder, RootCABuilder
+from controllers.pki import Pki
 from controllers.scaffolder import Scaffolder
 from core.config import get_settings
 from core.paths import get_settings as get_paths
 from models import (
     IntermediateCertificateInputModel,
-    RootCertificateInputModel,
     LeafCertificateInputModel,
+    RootCertificateInputModel,
 )
-from controllers.issuer import CertificateAuthority
-from controllers.pki import Pki
-import asyncio
+
 
 async def main():
-    pass
     settings = get_settings()
     paths = get_paths()
 

@@ -1,18 +1,19 @@
-from pydantic import (
-    BaseModel,
-    Field,
-    computed_field,
-    ConfigDict,
-    field_validator,
-    model_validator,
-    ValidationInfo,
-)
-from typing import Annotated
-from pydantic.alias_generators import to_camel
+import subprocess
 from datetime import datetime
 from pathlib import Path
+from typing import Annotated
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    model_validator,
+)
+from pydantic.alias_generators import to_camel
+
 import core.openssl as cmds
-import subprocess
+
 
 class CertificateDBRecord(BaseModel):
     """Database record for a certificate. it captures the essential details of a certificate stored in the database `index.txt`"""
