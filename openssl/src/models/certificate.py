@@ -1,4 +1,5 @@
-from pydantic import BaseModel, computed_field
+from pydantic import BaseModel, computed_field, ConfigDict
+from pydantic.alias_generators import to_camel
 from datetime import datetime
 
 
@@ -30,3 +31,9 @@ class Certificate(BaseModel):
     subject: str
     alt_names: list[str] = []
     is_expired: bool = False
+
+    model_config = ConfigDict(
+        serialize_by_alias=True,
+        validate_by_name=True,
+        alias_generator=to_camel,
+    )

@@ -30,7 +30,7 @@ class Pki:
         for s in subjects:
             cert = CertificateController(common_name=s.name, paths=self.paths)
             details = cert.details()
-            ic(details)
+            ic(details.model_dump_json())
 
     # def _convert_date(self, raw: str):
     #     try:
