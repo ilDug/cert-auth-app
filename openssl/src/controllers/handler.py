@@ -2,11 +2,11 @@ import shutil
 import subprocess
 from datetime import datetime
 from enum import IntEnum
-from typing import Literal
-import core.openssl as cmds
-from core.paths import PkiPaths
-from models.certificate import Certificate, CertificateInfo
 from pathlib import Path
+
+import core.openssl as cmds
+from models.certificate import Certificate, CertificateInfo
+
 
 class ROWS(IntEnum):
     SERIAL = 0

@@ -1,13 +1,15 @@
 import asyncio
-from enum import IntEnum
 import subprocess
-from typing import Literal
-from pathlib import Path
 import zipfile
+from datetime import datetime
+from enum import IntEnum
+from pathlib import Path
+from typing import Literal
+
+import core.openssl as cmds
 from controllers.handler import CertHandler
 from core.paths import PkiPaths
-from datetime import datetime
-import core.openssl as cmds
+
 
 class CertificateType(IntEnum):
     STATUS = 0
@@ -108,4 +110,4 @@ class Pki:
 
         crt = self.path.INTERMEDIATE_CRT
         cmd = cmds.parse_cmd(cmds.CRT_SHOW, {"crtpath": crt})
-        return subprocess.run(cmd, capture_output=True, text=True).stdout
+        return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout

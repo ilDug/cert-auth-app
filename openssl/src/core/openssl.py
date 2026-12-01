@@ -1,6 +1,5 @@
 """OpenSSL command definitions for passphrase generation."""
 
-from icecream import ic
 
 
 # Command parser for OpenSSL commands with placeholders.

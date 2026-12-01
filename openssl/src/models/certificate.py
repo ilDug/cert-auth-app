@@ -99,19 +99,19 @@ class Certificate(CertificateInfo):
             cmd = cmds.parse_cmd(
                 cmds.CRT_SHOW, {"crtpath": str(self.path / f"{self.common_name}.crt")}
             )
-            result = subprocess.run(cmd, capture_output=True, text=True)
+            result = subprocess.run(cmd, capture_output=True, text=True, check=True)
             self.crt = result.stdout if result.returncode == 0 else None
         if self.key is None:
             cmd = cmds.parse_cmd(
                 cmds.KEY_SHOW, {"keypath": str(self.path / f"{self.common_name}.key")}
             )
-            result = subprocess.run(cmd, capture_output=True, text=True)
+            result = subprocess.run(cmd, capture_output=True, text=True, check=True)
             self.key = result.stdout if result.returncode == 0 else None
         if self.pub_PEM is None:
             cmd = cmds.parse_cmd(
                 cmds.PUBLICKEY_FROM_CRT_SHOW,
                 {"crtpath": str(self.path / f"{self.common_name}.crt")},
             )
-            result = subprocess.run(cmd, capture_output=True, text=True)
+            result = subprocess.run(cmd, capture_output=True, text=True, check=True)
             self.pub_PEM = result.stdout if result.returncode == 0 else None
         return self
