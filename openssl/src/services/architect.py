@@ -11,13 +11,15 @@ from models import (
 
 
 class Architect:
-    """Configurator class for generating OpenSSL configuration files and extensions."""
+    """Genera i file di configurazione ed estensione OpenSSL dai template della PKI."""
 
     def __init__(self, cnf: Settings, paths: PkiPaths):
+        """Memorizza le impostazioni e i percorsi della PKI."""
         self.cnf = cnf
         self.paths = paths
 
     def root_config(self, values: RootCertificateInputModel) -> Path:
+        """Genera la configurazione della CA root e ne restituisce il percorso."""
         template = self.paths.CONFIG_ROOT_TEMPLATE.read_text(encoding="utf-8")
         config = Template(template).substitute(values.model_dump())
         config_path = self.paths.ROOT_CONF
@@ -25,6 +27,7 @@ class Architect:
         return config_path
 
     def intermediate_config(self, values: IntermediateCertificateInputModel) -> Path:
+        """Genera la configurazione della CA intermedia e ne restituisce il percorso."""
 
         template = self.paths.CONFIG_INTERMEDIATE_TEMPLATE.read_text(encoding="utf-8")
         config = Template(template).substitute(values.model_dump())
@@ -33,6 +36,7 @@ class Architect:
         return config_path
 
     def leaf_config(self, values: LeafCertificateInputModel, output_dir: Path) -> Path:
+        """Genera nella directory indicata la configurazione di un certificato finale."""
 
         template = self.paths.CONFIG_LEAF_TEMPLATE.read_text(encoding="utf-8")
         config = Template(template).substitute(
@@ -52,6 +56,7 @@ class Architect:
     def server_extensions(
         self, values: LeafCertificateInputModel, output_dir: Path
     ) -> Path:
+        """Genera le estensioni server, inclusi i nomi alternativi DNS."""
         template = self.paths.EXT_SERVER_TEMPLATE.read_text(encoding="utf-8")
         san = ",".join(f"DNS:{name}" for name in values.alt_names)
         ext = Template(template).substitute({"san": san})
@@ -62,6 +67,7 @@ class Architect:
     def client_extensions(
         self, values: LeafCertificateInputModel, output_dir: Path
     ) -> Path:
+        """Genera le estensioni client, inclusi i nomi alternativi DNS."""
         template = self.paths.EXT_CLIENT_TEMPLATE.read_text(encoding="utf-8")
         san = ",".join(f"DNS:{name}" for name in values.alt_names)
         ext = Template(template).substitute({"san": san})

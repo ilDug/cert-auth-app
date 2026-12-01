@@ -3,19 +3,22 @@ from pathlib import Path
 from typing import Literal
 
 import core.openssl as cmds
-from controllers.architect import Architect
+from services.architect import Architect
 from core.config import Settings
 from core.paths import PkiPaths
 from models import LeafCertificateInputModel
 
 
 class CertificateAuthority:
+    """Emette certificati server o client firmati dalla CA intermedia."""
+
     def __init__(
         self,
         cnf: Settings,
         paths: PkiPaths,
         type: Literal["SERVER", "CLIENT"] = "SERVER",
     ):
+        """Configura il tipo di certificato e i percorsi della PKI."""
         self.settings = cnf
         self.paths = paths
         self.type = type
@@ -63,6 +66,7 @@ class CertificateAuthority:
         return (path / f"{cn}.crt").exists()
 
     def _mk_working_dir(self, model: LeafCertificateInputModel) -> Path:
+        """Crea e restituisce la directory di lavoro per il common name indicato."""
         wd = (
             self.paths.SERVERS if self.type == "SERVER" else self.paths.CLIENTS
         ) / model.common_name
@@ -73,17 +77,20 @@ class CertificateAuthority:
     def _compile_config(
         self, architect: Architect, model: LeafCertificateInputModel, wd: Path
     ) -> Path:
+        """Genera la configurazione OpenSSL del certificato finale."""
         return architect.leaf_config(model, output_dir=wd)
 
     def _compile_extensions(
         self, architect: Architect, model: LeafCertificateInputModel, wd: Path
     ) -> Path:
+        """Genera le estensioni appropriate per un certificato server o client."""
         if self.type == "SERVER":
             return architect.server_extensions(model, output_dir=wd)
         else:
             return architect.client_extensions(model, output_dir=wd)
 
     def _generate_private_key(self, wd: Path, name: str, bits: int = 2048) -> Path:
+        """Genera una chiave privata RSA non cifrata nella directory di lavoro."""
         key_path = wd / f"{name}.key"
         values = {"bits": bits, "output": key_path}
         cmd = cmds.parse_cmd(cmds.KEY_GEN, values)
@@ -91,6 +98,7 @@ class CertificateAuthority:
         return key_path
 
     def _issue_csr(self, wd: Path, name: str, cnf_path: Path, key_path: Path) -> Path:
+        """Genera e verifica la richiesta di firma del certificato."""
         csr_path = wd / f"{name}.csr"
         values = {"configpath": cnf_path, "keypath": key_path, "csrpath": csr_path}
 
@@ -109,6 +117,7 @@ class CertificateAuthority:
         ext_path: Path,
         days: int | None = None,
     ) -> Path:
+        """Firma la richiesta con la CA intermedia e restituisce il percorso del certificato."""
         output_path: Path = wd / f"{name}.crt"
         values = {
             "csrpath": csr_path,
@@ -136,6 +145,7 @@ class CertificateAuthority:
         return output_path
 
     def _chain_certificate(self, wd: Path, name: str, crt_path: Path) -> Path:
+        """Crea un file con il certificato finale seguito da quello intermedio."""
         chain_path = wd / f"{name}.fullchain.crt"
         with open(chain_path, "wb") as chain_file:
             with open(crt_path, "rb") as crt_file:

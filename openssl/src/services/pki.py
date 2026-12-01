@@ -7,11 +7,13 @@ from pathlib import Path
 from typing import Literal
 
 import core.openssl as cmds
-from controllers.handler import CertHandler
+from services.handler import CertHandler
 from core.paths import PkiPaths
 
 
 class CertificateType(IntEnum):
+    """Identifica i campi di una riga del database dei certificati."""
+
     STATUS = 0
     EXP_DATE = 1
     REVOCATION_DATE = 2
@@ -32,6 +34,7 @@ class Pki:
     """
 
     def __init__(self, path: PkiPaths, typ: Literal["SERVER", "CLIENT"]):
+        """Seleziona la directory dei certificati server o client."""
 
         self.path = path
         self.wd = path.SERVERS if typ == "SERVER" else path.CLIENTS
@@ -42,6 +45,7 @@ class Pki:
         subjects = [x.name for x in self.wd.iterdir() if x.is_dir()]
 
         def get_certificate_details(subject_name: str):
+            """Legge i dettagli del certificato per il soggetto indicato."""
             ctrl = CertHandler(common_name=subject_name, wd=self.wd)
             return ctrl.get_certificate(with_pem_output=False)
 
@@ -50,6 +54,7 @@ class Pki:
         )
 
     def list_keys(self):
+        """Elenca i nomi delle directory che contengono una chiave privata corrispondente."""
         return [
             x.name
             for x in self.wd.iterdir()

@@ -8,6 +8,7 @@ class Scaffolder:
     """Class responsible for setting up and managing the PKI directory structure."""
 
     def __init__(self, cnf: Settings, paths: PkiPaths):
+        """Memorizza le impostazioni e i percorsi della PKI."""
         self.cnf = cnf
         self.paths = paths
 

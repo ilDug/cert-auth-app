@@ -9,11 +9,13 @@ from models import pki_exceptions
 
 
 def clear_inspector_cache():
+    """Svuota la cache dei risultati della verifica della PKI."""
     scan_pki.cache_clear()
 
 
 @lru_cache
 def scan_pki(paths: PkiPaths):
+    """Verifica struttura, scadenze e catena di fiducia delle CA root e intermedia."""
     # Check if the root CA  folder exists
     if not paths.ROOT_CA.exists():
         raise pki_exceptions.PKIRootNotFoundException()

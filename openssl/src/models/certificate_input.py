@@ -4,6 +4,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 
 class CertificateInputModel(BaseModel):
+    """Base model for certificate input data."""
+
     model_config = ConfigDict(validate_assignment=True)
 
     country: str
@@ -34,6 +36,8 @@ class CertificateInputModel(BaseModel):
 
 
 class LeafCertificateInputModel(CertificateInputModel):
+    """Model for leaf certificate input data."""
+
     days: int = 365
     wildcard: bool = False
     alt_names: list[str] = Field(default_factory=list)
@@ -54,8 +58,12 @@ class LeafCertificateInputModel(CertificateInputModel):
 
 
 class IntermediateCertificateInputModel(CertificateInputModel):
+    """Model for intermediate certificate input data."""
+
     intermediate_ca_dir: str
 
 
 class RootCertificateInputModel(CertificateInputModel):
+    """Model for root certificate input data."""
+
     root_ca_dir: str

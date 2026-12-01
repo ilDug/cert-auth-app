@@ -9,6 +9,8 @@ from models.certificate import Certificate, CertificateInfo
 
 
 class ROWS(IntEnum):
+    """Identifica le righe dell'output OpenSSL usate per leggere il certificato."""
+
     SERIAL = 0
     FINGERPRINT = 1
     NOTAFTER = 2
@@ -18,8 +20,10 @@ class ROWS(IntEnum):
 
 
 class CertHandler:
+    """Legge ed elimina i file associati a un certificato identificato dal common name."""
 
     def __init__(self, common_name: str, wd: Path):
+        """Inizializza i percorsi del certificato e verifica che i file necessari esistano."""
         self.common_name = common_name
         self.dir = wd / common_name
         self.crt_path = self.dir / f"{self.common_name}.crt"
@@ -37,6 +41,7 @@ class CertHandler:
     def get_certificate(
         self, with_pem_output: bool = False
     ) -> CertificateInfo | Certificate:
+        """Restituisce i dettagli del certificato, eventualmente includendo i dati PEM."""
         cmd = cmds.parse_cmd(cmds.CRT_DETAILS, {"crtpath": str(self.crt_path)})
         result = subprocess.run(cmd, check=True, capture_output=True, text=True)
         lines = result.stdout.splitlines()
@@ -57,12 +62,15 @@ class CertHandler:
         )
 
     def _parse_serial(self, line: str) -> int:
+        """Estrae il numero seriale dalla riga OpenSSL."""
         return int(line.strip().split("=").pop())
 
     def _parse_fingerprint(self, line: str) -> str:
+        """Estrae l'impronta dalla riga OpenSSL."""
         return line.strip().split("=").pop()
 
     def _parse_notafter(self, line: str) -> datetime:
+        """Converte la data di scadenza OpenSSL in un datetime."""
         date_str = line.strip().split("=").pop()
         for date_format in ("%Y-%m-%d %H:%M:%SZ", "%b %d %H:%M:%S %Y GMT"):
             try:
@@ -72,16 +80,20 @@ class CertHandler:
         raise ValueError(f"Unsupported certificate expiration date: {date_str}")
 
     def _parse_subject(self, line: str) -> str:
+        """Estrae il soggetto dalla riga OpenSSL."""
         return line.strip().split("=").pop()
 
     def _parse_altnames(self, line: str) -> list[str]:
+        """Estrae i nomi alternativi DNS dalla riga OpenSSL."""
         line = line.strip().replace("DNS:", "")
         return [item.strip() for item in line.split(",")]
 
     def _is_expired(self, exp_date: datetime) -> bool:
+        """Indica se la data di scadenza precede l'ora corrente."""
         return datetime.now() > exp_date
 
     def delete(self) -> None:
+        """Elimina la directory del certificato e tutto il suo contenuto."""
         # rimuove i files del certificato e la directory associata
         if self.dir.exists():
             shutil.rmtree(self.dir)
