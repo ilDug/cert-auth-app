@@ -2,8 +2,11 @@ import asyncio
 from enum import IntEnum
 from typing import Literal
 from pathlib import Path
+import os
+import zipfile
 from controllers.handler import CertHandler
 from core.paths import PkiPaths
+from datetime import datetime
 
 class CertificateType(IntEnum):
     STATUS = 0
@@ -52,9 +55,19 @@ class Pki:
                         f.write(line)
 
     def export(self):
-        raise NotImplementedError(
-            "Exporting certificates and keys is not implemented yet."
-        )
+        """export the entire PKI folder as zip file"""
+
+        zipname = f"pki-{datetime.now().strftime('%Y%d%m-%H%M%S')}.zip"
+        zip_path = Path("/tmp") / zipname
+        with zipfile.ZipFile(
+            zip_path,
+            "w",
+            compresslevel=zipfile.ZIP_DEFLATED,
+            compression=zipfile.ZIP_DEFLATED,
+        ) as archive:
+            for file_path in self.path.PKI.rglob("*"):
+                archive.write(file_path, arcname=file_path.relative_to(self.path.PKI))
+        return zip_path
 
     def download_root(self):
         raise NotImplementedError(
