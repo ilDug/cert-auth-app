@@ -48,3 +48,15 @@ class PKIIntermediateCrtNotVerifiedException(PKIException):
     def __init__(self, *, detail: str = "PKI intermediate certificate not verified"):
         super().__init__(detail=detail)
         self.headers["X-PKI-Error-Code"] = "1007"
+
+
+class PKIImportingException(PKIException):
+    def __init__(self, *, detail: str = "PKI errors during import"):
+        super().__init__(detail=detail)
+        self.headers["X-PKI-Error-Code"] = "1008"
+
+
+class PKIRootImportException(PKIException):
+    def __init__(self, *, detail: str = "PKI root import error"):
+        super().__init__(detail=detail)
+        self.headers["X-PKI-Error-Code"] = "1009"

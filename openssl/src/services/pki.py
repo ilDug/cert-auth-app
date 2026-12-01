@@ -80,7 +80,8 @@ class Pki:
         """export the entire PKI folder as zip file"""
 
         zipname = f"pki-{datetime.now().strftime('%Y%d%m-%H%M%S')}.zip"
-        zip_path = Path("/tmp") / zipname
+        zip_path = Path("/tmp/exports") / zipname
+        zip_path.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(
             zip_path,
             "w",

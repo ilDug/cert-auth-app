@@ -30,6 +30,7 @@ class CABuilder:
         }
         cmd = cmds.parse_cmd(cmds.KEY_GEN_PROTECTED, values)
         subprocess.run(cmd, check=True)
+        destination.chmod(0o400)
 
     def set_passphrase(self, destination: Path, passphrase: str | None = None):
         """Salva la passphrase fornita o ne genera una casuale."""
@@ -58,6 +59,8 @@ class CABuilder:
             )
 
             destination.write_text(phrase)
+            destination.chmod(0o400)
+
 
 ####################################################################################
 class RootCABuilder(CABuilder):
@@ -108,6 +111,8 @@ class RootCABuilder(CABuilder):
         cmd = cmds.parse_cmd(cmds.ROOT_CRT_GEN, values)
 
         subprocess.run(cmd, check=True)
+        cacrtpath.chmod(0o444)
+
 
 ####################################################################################
 class IntermediateCABuilder(CABuilder):
