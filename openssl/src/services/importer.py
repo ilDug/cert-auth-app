@@ -1,11 +1,13 @@
-from fastapi import UploadFile
-from pathlib import Path
-from core.config import Settings
-from core.paths import PkiPaths
-from services.scaffolder import Scaffolder
-import aiofiles
 import zipfile
+from pathlib import Path
+
+import aiofiles
+from fastapi import UploadFile
+
+from core.paths import PkiPaths
 from models.pki_exceptions import PKIImportingException, PKIRootImportException
+from services.scaffolder import Scaffolder
+
 
 class Importer(Scaffolder):
     """Service for importing certificates and related data."""

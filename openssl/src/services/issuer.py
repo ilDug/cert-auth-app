@@ -3,16 +3,15 @@ from pathlib import Path
 from typing import Literal
 
 import core.openssl as cmds
+from core.paths import PkiPaths
+from models import LeafCertificateInputModel
 from models.pki_exceptions import (
-    PKIIssuerCSRException,
     PKIIssuerChainException,
+    PKIIssuerCSRException,
     PKIIssuerKeyException,
     PKIIssuerSignException,
 )
 from services.architect import Architect
-from core.config import Settings
-from core.paths import PkiPaths
-from models import LeafCertificateInputModel
 
 
 class CertificateAuthority:
@@ -102,7 +101,7 @@ class CertificateAuthority:
             cmd = cmds.parse_cmd(cmds.KEY_GEN, values)
             subprocess.run(cmd, check=True)
             return key_path
-        except subprocess.CalledProcessError as e:
+        except subprocess.CalledProcessError:
             raise PKIIssuerKeyException()
 
     def _issue_csr(self, wd: Path, name: str, cnf_path: Path, key_path: Path) -> Path:
@@ -117,7 +116,7 @@ class CertificateAuthority:
             cmd = cmds.parse_cmd(cmds.CSR_VERIFY, {"csrpath": csr_path})
             subprocess.run(cmd, check=True)
             return csr_path
-        except subprocess.CalledProcessError as e:
+        except subprocess.CalledProcessError:
             raise PKIIssuerCSRException()
 
     def _sign_certificate(
@@ -155,7 +154,7 @@ class CertificateAuthority:
 
             subprocess.run(cmd, check=True)
             return output_path
-        except subprocess.CalledProcessError as e:
+        except subprocess.CalledProcessError:
             raise PKIIssuerSignException()
 
     def _chain_certificate(self, wd: Path, name: str, crt_path: Path) -> Path:
@@ -168,5 +167,5 @@ class CertificateAuthority:
                 with open(self.paths.INTERMEDIATE_CRT, "rb") as inter_file:
                     chain_file.write(inter_file.read())
             return chain_path
-        except Exception as e:
+        except Exception:
             raise PKIIssuerChainException()

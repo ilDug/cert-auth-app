@@ -7,8 +7,8 @@ from pathlib import Path
 from typing import Literal
 
 import core.openssl as cmds
-from services.handler import CertHandler
 from core.paths import PkiPaths
+from services.handler import CertHandler
 
 
 class CertificateType(IntEnum):

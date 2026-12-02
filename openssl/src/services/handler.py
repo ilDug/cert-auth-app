@@ -8,6 +8,7 @@ import core.openssl as cmds
 from models.certificate import Certificate, CertificateInfo
 from models.pki_exceptions import PKIHandlerException
 
+
 class ROWS(IntEnum):
     """Identifica le righe dell'output OpenSSL usate per leggere il certificato."""
 
@@ -61,9 +62,9 @@ class CertHandler:
                 if not with_pem_output
                 else Certificate(**info.model_dump(), path=self.dir)
             )
-        except subprocess.CalledProcessError as e:
+        except subprocess.CalledProcessError:
             raise PKIHandlerException()
-        except ValueError as ex:
+        except ValueError:
             raise
 
     def _parse_serial(self, line: str) -> int:

@@ -2,10 +2,6 @@ import asyncio
 
 from icecream import ic
 
-from services.architect import Architect
-from services.builder import IntermediateCABuilder, RootCABuilder
-from services.pki import Pki
-from services.scaffolder import Scaffolder
 from core.config import get_settings
 from core.paths import get_settings as get_paths
 from models import (
@@ -13,6 +9,10 @@ from models import (
     LeafCertificateInputModel,
     RootCertificateInputModel,
 )
+from services.architect import Architect
+from services.builder import IntermediateCABuilder, RootCABuilder
+from services.pki import Pki
+from services.scaffolder import Scaffolder
 
 
 async def main():

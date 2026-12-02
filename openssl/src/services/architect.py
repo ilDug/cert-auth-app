@@ -1,7 +1,6 @@
 from pathlib import Path
 from string import Template
 
-from core.config import Settings
 from core.paths import PkiPaths
 from models import (
     IntermediateCertificateInputModel,

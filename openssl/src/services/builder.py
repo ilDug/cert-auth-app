@@ -4,11 +4,10 @@ from pathlib import Path
 from icecream import ic
 
 import core.openssl as cmds
-from core.config import Settings
 from core.paths import PkiPaths
 from models.pki_exceptions import (
-    PKIBuilderCSRException,
     PKIBuilderCertificateIssueException,
+    PKIBuilderCSRException,
     PKIBuilderGenerateKeyException,
     PKIBuilderPassphraseException,
     PKIIntermediateCrtNotVerifiedException,
