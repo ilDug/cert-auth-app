@@ -19,9 +19,9 @@ async def main():
     settings = get_settings()
     paths = get_paths()
 
-    # install_pki(settings, paths)
-    # build_root_ca(settings, paths)
-    # build_intermediate_ca(settings, paths)
+    # install_pki(paths)
+    # build_root_ca(paths)
+    # build_intermediate_ca(paths)
 
     cert1 = LeafCertificateInputModel(
         common_name="ek.com",
@@ -54,7 +54,7 @@ async def main():
         alt_names=["www.example.com", "app.example.com"],
     )
 
-    # ca = CertificateAuthority(settings, paths)
+    # ca = CertificateAuthority(paths)
 
     # ca.issue_certificate(cert1)
     # ca.issue_certificate(cert2)
@@ -66,8 +66,8 @@ async def main():
 
 
 ###############################################################################
-def build_intermediate_ca(settings, paths):
-    ca_architect = Architect(settings, paths)
+def build_intermediate_ca(paths):
+    ca_architect = Architect(paths)
     ca_architect.intermediate_config(
         values=IntermediateCertificateInputModel(
             intermediate_ca_dir=str(paths.INTERMEDIATE_CA),
@@ -79,12 +79,12 @@ def build_intermediate_ca(settings, paths):
             common_name="DagIntermediateCA",
         )
     )
-    intermediate_ca = IntermediateCABuilder(settings, paths)
+    intermediate_ca = IntermediateCABuilder(paths)
     intermediate_ca.build()
 
 
-def build_root_ca(settings, paths):
-    ca_architect = Architect(settings, paths)
+def build_root_ca(paths):
+    ca_architect = Architect(paths)
     ca_architect.root_config(
         RootCertificateInputModel(
             root_ca_dir=str(paths.ROOT_CA),
@@ -97,13 +97,13 @@ def build_root_ca(settings, paths):
         )
     )
 
-    root_ca = RootCABuilder(settings, paths)
+    root_ca = RootCABuilder(paths)
     root_ca.build()
 
 
-def install_pki(settings, paths):
+def install_pki(paths):
     # Install the PKI infrastructure
-    installer = Scaffolder(settings, paths)
+    installer = Scaffolder(paths)
     installer.cleanup()
     installer.setup()
     installer.db_files()

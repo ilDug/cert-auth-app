@@ -7,9 +7,8 @@ from core.paths import PkiPaths
 class Scaffolder:
     """Class responsible for setting up and managing the PKI directory structure."""
 
-    def __init__(self, cnf: Settings, paths: PkiPaths):
-        """Memorizza le impostazioni e i percorsi della PKI."""
-        self.cnf = cnf
+    def __init__(self, paths: PkiPaths):
+        """Memorizza i percorsi della PKI."""
         self.paths = paths
 
     def setup(self):

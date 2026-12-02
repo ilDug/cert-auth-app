@@ -14,15 +14,14 @@ class CertificateAuthority:
 
     def __init__(
         self,
-        cnf: Settings,
         paths: PkiPaths,
         type: Literal["SERVER", "CLIENT"] = "SERVER",
     ):
         """Configura il tipo di certificato e i percorsi della PKI."""
-        self.settings = cnf
+
         self.paths = paths
         self.type = type
-        self.architect = Architect(cnf, paths)
+        self.architect = Architect(paths)
 
     def issue_certificate(
         self, cnf: LeafCertificateInputModel, force: bool = False

@@ -10,8 +10,8 @@ from models.pki_exceptions import PKIImportingException, PKIRootImportException
 class Importer(Scaffolder):
     """Service for importing certificates and related data."""
 
-    def __init__(self, cnf: Settings, paths: PkiPaths):
-        super().__init__(cnf, paths)
+    def __init__(self, paths: PkiPaths):
+        super().__init__(paths)
 
     def import_root(self, crt: str, key: str, passphrase: str):
         """Import a root certificate along with its key and passphrase."""

@@ -13,13 +13,17 @@ from models import (
 class Architect:
     """Genera i file di configurazione ed estensione OpenSSL dai template della PKI."""
 
-    def __init__(self, cnf: Settings, paths: PkiPaths):
+    def __init__(self, paths: PkiPaths):
         """Memorizza le impostazioni e i percorsi della PKI."""
-        self.cnf = cnf
+
         self.paths = paths
 
     def root_config(self, values: RootCertificateInputModel) -> Path:
         """Genera la configurazione della CA root e ne restituisce il percorso."""
+        if not self.paths.CONFIG_ROOT_TEMPLATE.exists():
+            raise FileNotFoundError(
+                f"Template di configurazione root non trovato: {self.paths.CONFIG_ROOT_TEMPLATE}"
+            )
         template = self.paths.CONFIG_ROOT_TEMPLATE.read_text(encoding="utf-8")
         config = Template(template).substitute(values.model_dump())
         config_path = self.paths.ROOT_CONF
@@ -29,6 +33,10 @@ class Architect:
     def intermediate_config(self, values: IntermediateCertificateInputModel) -> Path:
         """Genera la configurazione della CA intermedia e ne restituisce il percorso."""
 
+        if not self.paths.CONFIG_INTERMEDIATE_TEMPLATE.exists():
+            raise FileNotFoundError(
+                f"Template di configurazione intermedia non trovato: {self.paths.CONFIG_INTERMEDIATE_TEMPLATE}"
+            )
         template = self.paths.CONFIG_INTERMEDIATE_TEMPLATE.read_text(encoding="utf-8")
         config = Template(template).substitute(values.model_dump())
         config_path = self.paths.INTERMEDIATE_CONF
@@ -38,6 +46,10 @@ class Architect:
     def leaf_config(self, values: LeafCertificateInputModel, output_dir: Path) -> Path:
         """Genera nella directory indicata la configurazione di un certificato finale."""
 
+        if not self.paths.CONFIG_LEAF_TEMPLATE.exists():
+            raise FileNotFoundError(
+                f"Template di configurazione leaf non trovato: {self.paths.CONFIG_LEAF_TEMPLATE}"
+            )
         template = self.paths.CONFIG_LEAF_TEMPLATE.read_text(encoding="utf-8")
         config = Template(template).substitute(
             {
@@ -57,6 +69,10 @@ class Architect:
         self, values: LeafCertificateInputModel, output_dir: Path
     ) -> Path:
         """Genera le estensioni server, inclusi i nomi alternativi DNS."""
+        if not self.paths.EXT_SERVER_TEMPLATE.exists():
+            raise FileNotFoundError(
+                f"Template di estensioni server non trovato: {self.paths.EXT_SERVER_TEMPLATE}"
+            )
         template = self.paths.EXT_SERVER_TEMPLATE.read_text(encoding="utf-8")
         san = ",".join(f"DNS:{name}" for name in values.alt_names)
         ext = Template(template).substitute({"san": san})
@@ -68,6 +84,10 @@ class Architect:
         self, values: LeafCertificateInputModel, output_dir: Path
     ) -> Path:
         """Genera le estensioni client, inclusi i nomi alternativi DNS."""
+        if not self.paths.EXT_CLIENT_TEMPLATE.exists():
+            raise FileNotFoundError(
+                f"Template di estensioni client non trovato: {self.paths.EXT_CLIENT_TEMPLATE}"
+            )
         template = self.paths.EXT_CLIENT_TEMPLATE.read_text(encoding="utf-8")
         san = ",".join(f"DNS:{name}" for name in values.alt_names)
         ext = Template(template).substitute({"san": san})

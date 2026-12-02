@@ -11,9 +11,9 @@ from core.paths import PkiPaths
 class CABuilder:
     """Fornisce operazioni comuni per creare chiavi e passphrase delle CA."""
 
-    def __init__(self, cnf: Settings, paths: PkiPaths):
+    def __init__(self, paths: PkiPaths):
         """Memorizza le impostazioni e i percorsi della PKI."""
-        self.cnf = cnf
+
         self.paths = paths
 
     def generate_private_key(
@@ -66,9 +66,9 @@ class CABuilder:
 class RootCABuilder(CABuilder):
     """Crea la chiave e il certificato autofirmato della CA root."""
 
-    def __init__(self, cnf: Settings, paths: PkiPaths):
+    def __init__(self, paths: PkiPaths):
         """Inizializza il builder con le impostazioni e i percorsi della PKI."""
-        super().__init__(cnf, paths)
+        super().__init__(paths)
 
     def build(self):
         """Genera la passphrase, la chiave e il certificato della CA root."""
@@ -118,9 +118,9 @@ class RootCABuilder(CABuilder):
 class IntermediateCABuilder(CABuilder):
     """Crea e verifica la CA intermedia firmata dalla CA root."""
 
-    def __init__(self, cnf: Settings, paths: PkiPaths):
+    def __init__(self, paths: PkiPaths):
         """Inizializza il builder con le impostazioni e i percorsi della PKI."""
-        super().__init__(cnf, paths)
+        super().__init__(paths)
 
     def build(self):
         """Genera la chiave intermedia, quindi genera e verifica richiesta e certificato."""
