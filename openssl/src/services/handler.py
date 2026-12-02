@@ -5,9 +5,7 @@ from enum import IntEnum
 from pathlib import Path
 
 import core.openssl as cmds
-from models.certificate import Certificate, CertificateInfo
-from models.pki_exceptions import PKIHandlerException
-
+from models import Certificate, CertificateInfo, PKIHandlerException
 
 class ROWS(IntEnum):
     """Identifica le righe dell'output OpenSSL usate per leggere il certificato."""

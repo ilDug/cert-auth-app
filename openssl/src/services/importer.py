@@ -5,7 +5,7 @@ import aiofiles
 from fastapi import UploadFile
 
 from core.paths import PkiPaths
-from models.pki_exceptions import PKIImportingException, PKIRootImportException
+from models import PKIImportingException, PKIRootImportException
 from services.scaffolder import Scaffolder
 
 

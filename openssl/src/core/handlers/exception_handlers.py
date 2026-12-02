@@ -4,7 +4,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse
 from icecream import ic
 
-from models.pki_exceptions import PKIException
+from models import PKIException
 
 ic.configureOutput(includeContext=True)
 

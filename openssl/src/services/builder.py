@@ -5,14 +5,13 @@ from icecream import ic
 
 import core.openssl as cmds
 from core.paths import PkiPaths
-from models.pki_exceptions import (
+from models import (
     PKIBuilderCertificateIssueException,
     PKIBuilderCSRException,
     PKIBuilderGenerateKeyException,
     PKIBuilderPassphraseException,
     PKIIntermediateCrtNotVerifiedException,
 )
-
 
 class CABuilder:
     """Fornisce operazioni comuni per creare chiavi e passphrase delle CA."""

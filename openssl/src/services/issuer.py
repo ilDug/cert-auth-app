@@ -5,7 +5,7 @@ from typing import Literal
 import core.openssl as cmds
 from core.paths import PkiPaths
 from models import LeafCertificateInputModel
-from models.pki_exceptions import (
+from models import (
     PKIIssuerChainException,
     PKIIssuerCSRException,
     PKIIssuerKeyException,

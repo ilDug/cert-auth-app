@@ -7,7 +7,7 @@ from core.handlers.exception_handlers import (
 )
 from core.middlewares import SecurityTokenMiddleware, pki_middleware
 from core.version import API_VERSION
-from models.pki_exceptions import PKIException
+from models import PKIException
 import fastapi
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
