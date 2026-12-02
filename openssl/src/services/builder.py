@@ -6,6 +6,13 @@ from icecream import ic
 import core.openssl as cmds
 from core.config import Settings
 from core.paths import PkiPaths
+from models.pki_exceptions import (
+    PKIBuilderCSRException,
+    PKIBuilderCertificateIssueException,
+    PKIBuilderGenerateKeyException,
+    PKIBuilderPassphraseException,
+    PKIIntermediateCrtNotVerifiedException,
+)
 
 
 class CABuilder:
@@ -29,7 +36,11 @@ class CABuilder:
             "output": str(destination),
         }
         cmd = cmds.parse_cmd(cmds.KEY_GEN_PROTECTED, values)
-        subprocess.run(cmd, check=True)
+        try:
+            subprocess.run(cmd, check=True)
+        except subprocess.CalledProcessError as e:
+            ic(e)
+            raise PKIBuilderGenerateKeyException()
         destination.chmod(0o400)
 
     def set_passphrase(self, destination: Path, passphrase: str | None = None):
@@ -42,24 +53,28 @@ class CABuilder:
             destination.write_text(passphrase)
 
         else:
-            cmd = cmds.PASSPHRASE.split(" ")
-            result = subprocess.run(
-                cmd,
-                check=True,
-                capture_output=True,
-                text=True,
-                encoding="ascii",
-            )
-            phrase = (
-                result.stdout.strip()
-                .replace("/", "_")
-                .replace(".", "_")
-                .replace("+", "_")
-                .replace("=", "_")
-            )
+            try:
+                cmd = cmds.PASSPHRASE.split(" ")
+                result = subprocess.run(
+                    cmd,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    encoding="ascii",
+                )
+                phrase = (
+                    result.stdout.strip()
+                    .replace("/", "_")
+                    .replace(".", "_")
+                    .replace("+", "_")
+                    .replace("=", "_")
+                )
+                destination.write_text(phrase)
+            except subprocess.CalledProcessError as e:
+                ic(e)
+                raise PKIBuilderPassphraseException()
 
-            destination.write_text(phrase)
-            destination.chmod(0o400)
+        destination.chmod(0o400)
 
 
 ####################################################################################
@@ -108,10 +123,13 @@ class RootCABuilder(CABuilder):
             "cakeypath": cakeypath,
             "cacrtpath": cacrtpath,
         }
-        cmd = cmds.parse_cmd(cmds.ROOT_CRT_GEN, values)
-
-        subprocess.run(cmd, check=True)
-        cacrtpath.chmod(0o444)
+        try:
+            cmd = cmds.parse_cmd(cmds.ROOT_CRT_GEN, values)
+            subprocess.run(cmd, check=True)
+            cacrtpath.chmod(0o444)
+        except subprocess.CalledProcessError as e:
+            ic(e)
+            raise PKIBuilderCertificateIssueException()
 
 
 ####################################################################################
@@ -151,14 +169,19 @@ class IntermediateCABuilder(CABuilder):
             "intermediatekeypath": self.paths.INTERMEDIATE_KEY,
             "csrpath": self.paths.INTERMEDIATE_CSR,
         }
-        # genera la richiesta di certificato intermedio (CSR)
-        cmd = cmds.parse_cmd(cmds.INTERMEDIATE_CSR_GEN, values)
-        subprocess.run(cmd, check=True)
-        # verifica la richiesta di certificato intermedio (CSR)
-        cmd = cmds.parse_cmd(
-            cmds.INTERMEDIATE_CSR_VERIFY, {"csrpath": self.paths.INTERMEDIATE_CSR}
-        )
-        subprocess.run(cmd, check=True)
+        try:
+            # genera la richiesta di certificato intermedio (CSR)
+            cmd = cmds.parse_cmd(cmds.INTERMEDIATE_CSR_GEN, values)
+            subprocess.run(cmd, check=True)
+            # verifica la richiesta di certificato intermedio (CSR)
+            cmd = cmds.parse_cmd(
+                cmds.INTERMEDIATE_CSR_VERIFY, {"csrpath": self.paths.INTERMEDIATE_CSR}
+            )
+            subprocess.run(cmd, check=True)
+
+        except subprocess.CalledProcessError as e:
+            ic(e)
+            raise PKIBuilderCSRException()
 
     def issue_intermediate_certificate(self):
         """Firma la richiesta della CA intermedia con la CA root."""
@@ -168,8 +191,12 @@ class IntermediateCABuilder(CABuilder):
             "output": self.paths.INTERMEDIATE_CRT,
             "passphrasepath": self.paths.ROOT_PASS,
         }
-        cmd = cmds.parse_cmd(cmds.ROOT_SIGN_INTERMEDIATE_CRT, values)
-        subprocess.run(cmd, check=True)
+        try:
+            cmd = cmds.parse_cmd(cmds.ROOT_SIGN_INTERMEDIATE_CRT, values)
+            subprocess.run(cmd, check=True)
+        except subprocess.CalledProcessError as e:
+            ic(e)
+            raise PKIBuilderCertificateIssueException()
 
     def verify_intermediate_certificate(self):
         """Verifica il certificato intermedio rispetto al certificato root."""
@@ -178,16 +205,9 @@ class IntermediateCABuilder(CABuilder):
             "crtpath": self.paths.INTERMEDIATE_CRT,
             "CAcrtpath": self.paths.ROOT_CRT,
         }
-        cmd = cmds.parse_cmd(cmds.CRT_VERIFY, values)
-        subprocess.run(cmd, check=True)
-
-    # def display_privatekey_details(self):
-    #     return super().display_privatekey_details(
-    #         self.paths.INTERMEDIATE_KEY, self.paths.INTERMEDIATE_PASS
-    #     )
-
-    # def show_publickey(self) -> str:
-    #     return super().show_publickey(self.paths.INTERMEDIATE_CRT)
-
-    # def show_certificate(self, pem: bool = False):
-    #     return super().show_certificate(self.paths.INTERMEDIATE_CRT, pem=pem)
+        try:
+            cmd = cmds.parse_cmd(cmds.CRT_VERIFY, values)
+            subprocess.run(cmd, check=True)
+        except subprocess.CalledProcessError as e:
+            ic(e)
+            raise PKIIntermediateCrtNotVerifiedException()

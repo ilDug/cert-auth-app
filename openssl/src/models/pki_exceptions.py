@@ -60,3 +60,27 @@ class PKIRootImportException(PKIException):
     def __init__(self, *, detail: str = "PKI root import error"):
         super().__init__(detail=detail)
         self.headers["X-PKI-Error-Code"] = "1009"
+
+
+class PKIBuilderGenerateKeyException(PKIException):
+    def __init__(self, *, detail: str = "PKI builder generate key error"):
+        super().__init__(detail=detail)
+        self.headers["X-PKI-Error-Code"] = "1010"
+
+
+class PKIBuilderPassphraseException(PKIException):
+    def __init__(self, *, detail: str = "PKI builder passphrase error"):
+        super().__init__(detail=detail)
+        self.headers["X-PKI-Error-Code"] = "1011"
+
+
+class PKIBuilderCertificateIssueException(PKIException):
+    def __init__(self, *, detail: str = "PKI builder certificate issue error"):
+        super().__init__(detail=detail)
+        self.headers["X-PKI-Error-Code"] = "1012"
+
+
+class PKIBuilderCSRException(PKIException):
+    def __init__(self, *, detail: str = "PKI Builder CSR error"):
+        super().__init__(detail=detail)
+        self.headers["X-PKI-Error-Code"] = "1013"
