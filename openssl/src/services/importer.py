@@ -15,7 +15,8 @@ class Importer(Scaffolder):
 
     def import_root(self, crt: str, key: str, passphrase: str):
         """Import a root certificate along with its key and passphrase."""
-        # Implementation for importing the root certificate goes here
+        self.cleanup()
+        self.setup()
         try:
             self.paths.ROOT_CRT.write_text(crt)
             self.paths.ROOT_KEY.write_text(key)
@@ -31,7 +32,7 @@ class Importer(Scaffolder):
         """Replace the existing PKI with the contents of the provided zip file."""
         tmp = Path("/tmp/imports") / pki_zip_file.filename
         tmp.parent.mkdir(parents=True, exist_ok=True)
-
+        self.cleanup()
         try:
             async with aiofiles.open(tmp, "wb") as archive:
                 # Read the zip file in chunks
