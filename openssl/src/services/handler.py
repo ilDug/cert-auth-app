@@ -6,7 +6,7 @@ from pathlib import Path
 
 import core.openssl as cmds
 from models.certificate import Certificate, CertificateInfo
-
+from models.pki_exceptions import PKIHandlerException
 
 class ROWS(IntEnum):
     """Identifica le righe dell'output OpenSSL usate per leggere il certificato."""
@@ -42,24 +42,29 @@ class CertHandler:
         self, with_pem_output: bool = False
     ) -> CertificateInfo | Certificate:
         """Restituisce i dettagli del certificato, eventualmente includendo i dati PEM."""
-        cmd = cmds.parse_cmd(cmds.CRT_DETAILS, {"crtpath": str(self.crt_path)})
-        result = subprocess.run(cmd, check=True, capture_output=True, text=True)
-        lines = result.stdout.splitlines()
-        exp_date = self._parse_notafter(lines[ROWS.NOTAFTER])
-        info = CertificateInfo(
-            common_name=self.common_name,
-            serial=self._parse_serial(lines[ROWS.SERIAL]),
-            fingerprint=self._parse_fingerprint(lines[ROWS.FINGERPRINT]),
-            exp_date=exp_date,
-            is_expired=self._is_expired(exp_date),
-            subject=self._parse_subject(lines[ROWS.SUBJECT]),
-            alt_names=self._parse_altnames(lines[ROWS.ALTNAME_LIST]),
-        )
-        return (
-            info
-            if not with_pem_output
-            else Certificate(**info.model_dump(), path=self.dir)
-        )
+        try:
+            cmd = cmds.parse_cmd(cmds.CRT_DETAILS, {"crtpath": str(self.crt_path)})
+            result = subprocess.run(cmd, check=True, capture_output=True, text=True)
+            lines = result.stdout.splitlines()
+            exp_date = self._parse_notafter(lines[ROWS.NOTAFTER])
+            info = CertificateInfo(
+                common_name=self.common_name,
+                serial=self._parse_serial(lines[ROWS.SERIAL]),
+                fingerprint=self._parse_fingerprint(lines[ROWS.FINGERPRINT]),
+                exp_date=exp_date,
+                is_expired=self._is_expired(exp_date),
+                subject=self._parse_subject(lines[ROWS.SUBJECT]),
+                alt_names=self._parse_altnames(lines[ROWS.ALTNAME_LIST]),
+            )
+            return (
+                info
+                if not with_pem_output
+                else Certificate(**info.model_dump(), path=self.dir)
+            )
+        except subprocess.CalledProcessError as e:
+            raise PKIHandlerException()
+        except ValueError as ex:
+            raise
 
     def _parse_serial(self, line: str) -> int:
         """Estrae il numero seriale dalla riga OpenSSL."""
@@ -94,6 +99,9 @@ class CertHandler:
 
     def delete(self) -> None:
         """Elimina la directory del certificato e tutto il suo contenuto."""
-        # rimuove i files del certificato e la directory associata
-        if self.dir.exists():
-            shutil.rmtree(self.dir)
+        try:
+            # rimuove i files del certificato e la directory associata
+            if self.dir.exists():
+                shutil.rmtree(self.dir)
+        except Exception as e:
+            raise PKIHandlerException() from e

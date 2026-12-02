@@ -3,6 +3,12 @@ from pathlib import Path
 from typing import Literal
 
 import core.openssl as cmds
+from models.pki_exceptions import (
+    PKIIssuerCSRException,
+    PKIIssuerChainException,
+    PKIIssuerKeyException,
+    PKIIssuerSignException,
+)
 from services.architect import Architect
 from core.config import Settings
 from core.paths import PkiPaths
@@ -92,21 +98,27 @@ class CertificateAuthority:
         """Genera una chiave privata RSA non cifrata nella directory di lavoro."""
         key_path = wd / f"{name}.key"
         values = {"bits": bits, "output": key_path}
-        cmd = cmds.parse_cmd(cmds.KEY_GEN, values)
-        subprocess.run(cmd, check=True)
-        return key_path
+        try:
+            cmd = cmds.parse_cmd(cmds.KEY_GEN, values)
+            subprocess.run(cmd, check=True)
+            return key_path
+        except subprocess.CalledProcessError as e:
+            raise PKIIssuerKeyException()
 
     def _issue_csr(self, wd: Path, name: str, cnf_path: Path, key_path: Path) -> Path:
         """Genera e verifica la richiesta di firma del certificato."""
         csr_path = wd / f"{name}.csr"
         values = {"configpath": cnf_path, "keypath": key_path, "csrpath": csr_path}
 
-        cmd = cmds.parse_cmd(cmds.CSR_GEN, values)
-        subprocess.run(cmd, check=True)
+        try:
+            cmd = cmds.parse_cmd(cmds.CSR_GEN, values)
+            subprocess.run(cmd, check=True)
 
-        cmd = cmds.parse_cmd(cmds.CSR_VERIFY, {"csrpath": csr_path})
-        subprocess.run(cmd, check=True)
-        return csr_path
+            cmd = cmds.parse_cmd(cmds.CSR_VERIFY, {"csrpath": csr_path})
+            subprocess.run(cmd, check=True)
+            return csr_path
+        except subprocess.CalledProcessError as e:
+            raise PKIIssuerCSRException()
 
     def _sign_certificate(
         self,
@@ -133,22 +145,28 @@ class CertificateAuthority:
             values["extension"] = "client_cert"
 
         # general la lista dei comandi per la firma del certificato
-        cmd = cmds.parse_cmd(cmds.CRT_SIGN, values)
+        try:
+            cmd = cmds.parse_cmd(cmds.CRT_SIGN, values)
 
-        # aggiunge l'opzione -days se specificata
-        if days is not None:
-            cmd.append("-days")
-            cmd.append(str(days))
+            # aggiunge l'opzione -days se specificata
+            if days is not None:
+                cmd.append("-days")
+                cmd.append(str(days))
 
-        subprocess.run(cmd, check=True)
-        return output_path
+            subprocess.run(cmd, check=True)
+            return output_path
+        except subprocess.CalledProcessError as e:
+            raise PKIIssuerSignException()
 
     def _chain_certificate(self, wd: Path, name: str, crt_path: Path) -> Path:
         """Crea un file con il certificato finale seguito da quello intermedio."""
         chain_path = wd / f"{name}.fullchain.crt"
-        with open(chain_path, "wb") as chain_file:
-            with open(crt_path, "rb") as crt_file:
-                chain_file.write(crt_file.read())
-            with open(self.paths.INTERMEDIATE_CRT, "rb") as inter_file:
-                chain_file.write(inter_file.read())
-        return chain_path
+        try:
+            with open(chain_path, "wb") as chain_file:
+                with open(crt_path, "rb") as crt_file:
+                    chain_file.write(crt_file.read())
+                with open(self.paths.INTERMEDIATE_CRT, "rb") as inter_file:
+                    chain_file.write(inter_file.read())
+            return chain_path
+        except Exception as e:
+            raise PKIIssuerChainException()

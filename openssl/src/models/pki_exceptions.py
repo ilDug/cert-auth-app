@@ -84,3 +84,35 @@ class PKIBuilderCSRException(PKIException):
     def __init__(self, *, detail: str = "PKI Builder CSR error"):
         super().__init__(detail=detail)
         self.headers["X-PKI-Error-Code"] = "1013"
+
+
+class PKIHandlerException(PKIException):
+    def __init__(
+        self, *, detail: str = "PKI handler error - Unable to process certificate"
+    ):
+        super().__init__(detail=detail)
+        self.headers["X-PKI-Error-Code"] = "1014"
+
+
+class PKIIssuerKeyException(PKIException):
+    def __init__(self, *, detail: str = "PKI issuer key error"):
+        super().__init__(detail=detail)
+        self.headers["X-PKI-Error-Code"] = "1015"
+
+
+class PKIIssuerCSRException(PKIException):
+    def __init__(self, *, detail: str = "PKI issuer CSR error"):
+        super().__init__(detail=detail)
+        self.headers["X-PKI-Error-Code"] = "1016"
+
+
+class PKIIssuerSignException(PKIException):
+    def __init__(self, *, detail: str = "PKI issuer sign error"):
+        super().__init__(detail=detail)
+        self.headers["X-PKI-Error-Code"] = "1017"
+
+
+class PKIIssuerChainException(PKIException):
+    def __init__(self, *, detail: str = "PKI issuer chain error"):
+        super().__init__(detail=detail)
+        self.headers["X-PKI-Error-Code"] = "1018"
