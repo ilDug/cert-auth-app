@@ -1,12 +1,17 @@
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-
+from pydantic.alias_generators import to_camel
 
 class CertificateInputModel(BaseModel):
     """Base model for certificate input data."""
 
-    model_config = ConfigDict(validate_assignment=True)
+    model_config = ConfigDict(
+        validate_assignment=True,
+        alias_generator=to_camel,
+        validate_by_alias=True,
+        serialize_by_alias=False,
+    )
 
     country: str
     state: str = "*"

@@ -3,6 +3,7 @@ import subprocess
 from functools import lru_cache
 from fastapi import Request
 from cryptography import x509
+from icecream import ic
 
 from core.paths import PkiPaths
 from models import pki_exceptions
@@ -15,6 +16,8 @@ def clear_inspector_cache():
 
 @lru_cache
 def scan_pki(paths: PkiPaths, request: Request):
+    ic("INSPECTOR: Scanning PKI")
+
     """Verifica struttura, scadenze e catena di fiducia delle CA root e intermedia."""
     url = request.url.path
     ####################################

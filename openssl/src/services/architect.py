@@ -6,8 +6,8 @@ from models import (
     IntermediateCertificateInputModel,
     LeafCertificateInputModel,
     RootCertificateInputModel,
+    CertificateInputModel,
 )
-
 
 class Architect:
     """Genera i file di configurazione ed estensione OpenSSL dai template della PKI."""
@@ -17,27 +17,37 @@ class Architect:
 
         self.paths = paths
 
-    def root_config(self, values: RootCertificateInputModel) -> Path:
+    def root_config(self, values: CertificateInputModel) -> Path:
+
+        model = RootCertificateInputModel(
+            **values.model_dump(by_alias=True),
+            rootCaDir=str(self.paths.ROOT_CA),
+        )
+
         """Genera la configurazione della CA root e ne restituisce il percorso."""
         if not self.paths.CONFIG_ROOT_TEMPLATE.exists():
             raise FileNotFoundError(
                 f"Template di configurazione root non trovato: {self.paths.CONFIG_ROOT_TEMPLATE}"
             )
         template = self.paths.CONFIG_ROOT_TEMPLATE.read_text(encoding="utf-8")
-        config = Template(template).substitute(values.model_dump())
+        config = Template(template).substitute(model.model_dump())
         config_path = self.paths.ROOT_CONF
         config_path.write_text(config, encoding="utf-8")
         return config_path
 
-    def intermediate_config(self, values: IntermediateCertificateInputModel) -> Path:
+    def intermediate_config(self, values: CertificateInputModel) -> Path:
         """Genera la configurazione della CA intermedia e ne restituisce il percorso."""
+        model = IntermediateCertificateInputModel(
+            **values.model_dump(by_alias=True),
+            intermediateCaDir=str(self.paths.INTERMEDIATE_CA),
+        )
 
         if not self.paths.CONFIG_INTERMEDIATE_TEMPLATE.exists():
             raise FileNotFoundError(
                 f"Template di configurazione intermedia non trovato: {self.paths.CONFIG_INTERMEDIATE_TEMPLATE}"
             )
         template = self.paths.CONFIG_INTERMEDIATE_TEMPLATE.read_text(encoding="utf-8")
-        config = Template(template).substitute(values.model_dump())
+        config = Template(template).substitute(model.model_dump())
         config_path = self.paths.INTERMEDIATE_CONF
         config_path.write_text(config, encoding="utf-8")
         return config_path
