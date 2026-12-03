@@ -21,5 +21,7 @@ def install_pki(paths: AppPaths, input: CertificateInputModel):
 
 @router.post("/pki/intermediate")
 def install_intermediate_pki(paths: AppPaths, input: CertificateInputModel):
-    ic("Installing PKI intermediate")
-    pass
+    ic("Installing PKI intermediate", input)
+    Architect(paths).intermediate_config(input)
+    IntermediateCABuilder(paths).build()
+    return {"PKI": "recreated", "Intermediate": "generated", "CA": input.common_name}
