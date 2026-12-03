@@ -20,8 +20,9 @@ def scan_pki(paths: PkiPaths, request: Request):
 
     """Verifica struttura, scadenze e catena di fiducia delle CA root e intermedia."""
     url = request.url.path
+    method = request.method
     ####################################
-    if url == "/api/pki/root":
+    if url == "/api/pki/root" and method == "POST":
         # esclude tutti gli endpoints relativi alla root CA
         return
     ####################################
@@ -41,7 +42,7 @@ def scan_pki(paths: PkiPaths, request: Request):
         raise pki_exceptions.PKIRootCrtExpiredException()
 
     ####################################
-    if url == "/api/pki/intermediate":
+    if url == "/api/pki/intermediate" and method == "POST":
         # esclude tutti gli endpoints relativi alla intermediate CA
         return
     ####################################
