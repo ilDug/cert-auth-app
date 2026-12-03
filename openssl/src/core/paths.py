@@ -1,7 +1,8 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
+from fastapi import Depends
 from icecream import ic
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -10,6 +11,7 @@ ic.configureOutput(includeContext=True)
 
 # Application settings configuration
 class PkiPaths(BaseSettings):
+
     ROOT: Path = Path(__file__).resolve().parents[2]
 
     MODE: Literal["development", "production"]
@@ -38,7 +40,12 @@ class PkiPaths(BaseSettings):
     EXT_SERVER_TEMPLATE: Path = CONFIGS_TEMPLATE_PATH / "server.ext"
     EXT_CLIENT_TEMPLATE: Path = CONFIGS_TEMPLATE_PATH / "client.ext"
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_depth=1, extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_depth=1,
+        extra="ignore",
+        frozen=True,
+    )
 
 
 # instance of the settings class to be used throughout the application
@@ -47,7 +54,10 @@ paths = PkiPaths()
 
 # function to get the cached settings instance for dependency injection
 @lru_cache
-def get_settings() -> PkiPaths:
+def get_paths() -> PkiPaths:
     """Get the cached paths instance."""
     # ic("Getting cached settings instance", paths)
     return paths
+
+
+AppPaths = Annotated[PkiPaths, Depends(get_paths)]

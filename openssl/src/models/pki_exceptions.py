@@ -4,8 +4,10 @@ from fastapi import HTTPException
 class PKIException(HTTPException):
     def __init__(self, *, detail: str = "PKI error"):
         super().__init__(status_code=503, detail=detail)
-        self.headers["X-PKI-Error"] = detail
-        self.headers["X-PKI-Error-Code"] = "1000"
+        self.headers: dict[str, str] = {
+            "X-PKI-Error": detail,
+            "X-PKI-Error-Code": "1000",
+        }
 
 
 class PKIRootNotFoundException(PKIException):

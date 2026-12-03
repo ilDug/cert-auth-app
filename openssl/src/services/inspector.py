@@ -1,7 +1,7 @@
 import datetime
 import subprocess
 from functools import lru_cache
-
+from fastapi import Request
 from cryptography import x509
 
 from core.paths import PkiPaths
@@ -14,8 +14,14 @@ def clear_inspector_cache():
 
 
 @lru_cache
-def scan_pki(paths: PkiPaths):
+def scan_pki(paths: PkiPaths, request: Request):
     """Verifica struttura, scadenze e catena di fiducia delle CA root e intermedia."""
+    url = request.url.path
+    ####################################
+    if url == "/api/pki/root":
+        # esclude tutti gli endpoints relativi alla root CA
+        return
+    ####################################
     # Check if the root CA  folder exists
     if not paths.ROOT_CA.exists():
         raise pki_exceptions.PKIRootNotFoundException()
@@ -30,6 +36,12 @@ def scan_pki(paths: PkiPaths):
     now = datetime.datetime.now(datetime.UTC)
     if root_cert.not_valid_after_utc < now:
         raise pki_exceptions.PKIRootCrtExpiredException()
+
+    ####################################
+    if url == "/api/pki/intermediate":
+        # esclude tutti gli endpoints relativi alla intermediate CA
+        return
+    ####################################
 
     # Check if the intermediate CA folder exists
     if not paths.INTERMEDIATE_CA.exists():
@@ -76,9 +88,11 @@ def scan_pki(paths: PkiPaths):
     except Exception as exc:
         raise pki_exceptions.PKIIntermediateCrtNotVerifiedException() from exc
 
+    # Check if the intermediate CA certificate is expired
     if cert.not_valid_after_utc < now:
         raise pki_exceptions.PKIIntermediateCrtExpiredException()
 
+    # Check if the intermediate CA certificate is revoked
     try:
         subprocess.run(
             [

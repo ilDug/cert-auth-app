@@ -34,10 +34,6 @@ class SecurityTokenMiddleware(BaseHTTPMiddleware):
 
         path = request.url.path
 
-        # Se non viene specificato un token di sicurezza, non applicare il middleware alle richieste API
-        if self.token is None:
-            return await call_next(request)
-
         if path.startswith(self.context_endpoint):
 
             # Reject requests that are not same-origin
