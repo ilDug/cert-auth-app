@@ -5,6 +5,7 @@ from fastapi import APIRouter, Path, Query, Body, HTTPException
 from core.paths import AppPaths
 from services.pki import Pki
 from services.issuer import CertificateAuthority
+from services.handler import CertHandler
 from models import LeafCertificateInputModel, PKIException
 
 router = APIRouter()
@@ -30,6 +31,24 @@ async def create_certificate(
     try:
         ca.issue_certificate(cert, force)
         return True
+    except (PKIException, HTTPException) as e:
+        raise e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/{type}/certificates/{common_name}")
+async def get_certificate(
+    paths: AppPaths,
+    type: Annotated[IssuesType, Path()],
+    common_name: Annotated[str, Path()],
+    force: Annotated[bool, Query()] = False,
+):
+    try:
+        dir = paths.SERVERS if type == "server" else paths.CLIENTS
+        handler = CertHandler(common_name, dir)
+        cert = handler.get_certificate(with_pem_output=True)
+        return cert
     except PKIException as e:
         raise e
     except Exception as e:

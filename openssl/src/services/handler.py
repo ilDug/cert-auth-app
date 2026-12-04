@@ -3,7 +3,7 @@ import subprocess
 from datetime import datetime
 from enum import IntEnum
 from pathlib import Path
-
+from fastapi import HTTPException
 import core.openssl as cmds
 from models import Certificate, CertificateInfo, PKIHandlerException
 
@@ -33,8 +33,9 @@ class CertHandler:
             not x.exists()
             for x in [self.dir, self.crt_path, self.key_path, self.chain_path]
         ):
-            raise FileNotFoundError(
-                f"Certificate files for {self.common_name} are missing."
+            raise HTTPException(
+                status_code=404,
+                detail=f"Certificate files for {self.common_name} not found.",
             )
 
     def get_certificate(
