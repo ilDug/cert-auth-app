@@ -1,10 +1,13 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, BackgroundTasks
 from icecream import ic
+from fastapi.responses import FileResponse, PlainTextResponse
 
 from core.paths import AppPaths
+from core.utils import cleanup_tmp_file
 from services.scaffolder import Scaffolder
 from services.architect import Architect
 from services.builder import RootCABuilder, IntermediateCABuilder
+from services.pki import Pki
 from models.certificate_input import CertificateInputModel
 
 router = APIRouter()
@@ -19,9 +22,40 @@ def install_pki(paths: AppPaths, input: CertificateInputModel):
     return {"PKI": "recreated", "Root": "generated", "CA": input.common_name}
 
 
+@router.get("/pki/root/download", response_class=FileResponse)
+def download_root_ca(paths: AppPaths, background_tasks: BackgroundTasks):
+    pki = Pki(paths)
+    zip_path = pki.download_root()
+    background_tasks.add_task(cleanup_tmp_file, zip_path)
+    return FileResponse(
+        path=zip_path,
+        filename=zip_path.name,
+        media_type="application/zip",
+    )
+
+
 @router.post("/pki/intermediate")
-def install_intermediate_pki(paths: AppPaths, input: CertificateInputModel):
+def install_intermediate_ca(paths: AppPaths, input: CertificateInputModel):
     ic("Installing PKI intermediate", input)
     Architect(paths).intermediate_config(input)
     IntermediateCABuilder(paths).build()
     return {"PKI": "recreated", "Intermediate": "generated", "CA": input.common_name}
+
+
+@router.get("/pki/intermediate", response_class=PlainTextResponse)
+def get_intermediate_details(paths: AppPaths):
+    pki = Pki(paths)
+    intermediate_info = pki.show_issuer()
+    return intermediate_info
+
+
+@router.get("/pki/export", response_class=FileResponse)
+def export_pki(paths: AppPaths, background_tasks: BackgroundTasks):
+    pki = Pki(paths)
+    zip_path = pki.export()
+    background_tasks.add_task(cleanup_tmp_file, zip_path)
+    return FileResponse(
+        path=zip_path,
+        filename=zip_path.name,
+        media_type="application/zip",
+    )
