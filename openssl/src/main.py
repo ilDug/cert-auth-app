@@ -9,7 +9,7 @@ from core.handlers.exception_handlers import (
 from core.middlewares import SecurityTokenMiddleware
 from core.version import API_VERSION
 from models import PKIException
-from routers import pki_router
+from routers import pki_router, certificates_router
 
 import fastapi
 from fastapi import FastAPI, HTTPException, Request
@@ -55,10 +55,7 @@ async def check_pki(request: Request, call_next):
 
 # ROUTERS
 app.include_router(pki_router, prefix="/api")
-# app.include_router(display_router, prefix="/api")
-# app.include_router(generate_router, prefix="/api")
-# app.include_router(pki_utils_router, prefix="/api")
-# app.include_router(erase_router, prefix="/api")
+app.include_router(certificates_router, prefix="/api")
 
 
 # FRONTEND
