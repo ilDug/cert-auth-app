@@ -19,10 +19,6 @@ async def main():
     settings = get_settings()
     paths = get_paths()
 
-    # install_pki(paths)
-    # build_root_ca(paths)
-    # build_intermediate_ca(paths)
-
     cert1 = LeafCertificateInputModel(
         common_name="ek.com",
         country="IT",
@@ -63,50 +59,6 @@ async def main():
     pki = Pki(paths, "SERVER")
     certs = await pki.list_certificates()
     ic(certs)
-
-
-###############################################################################
-def build_intermediate_ca(paths):
-    ca_architect = Architect(paths)
-    ca_architect.intermediate_config(
-        values=IntermediateCertificateInputModel(
-            intermediate_ca_dir=str(paths.INTERMEDIATE_CA),
-            country="IT",
-            state="Lombardy",
-            locality="Milan",
-            organization="DagTech",
-            organizational_unit="IT",
-            common_name="DagIntermediateCA",
-        )
-    )
-    intermediate_ca = IntermediateCABuilder(paths)
-    intermediate_ca.build()
-
-
-def build_root_ca(paths):
-    ca_architect = Architect(paths)
-    ca_architect.root_config(
-        RootCertificateInputModel(
-            root_ca_dir=str(paths.ROOT_CA),
-            country="IT",
-            state="Lombardy",
-            locality="Milan",
-            organization="DagTech",
-            organizational_unit="IT",
-            common_name="DagCA",
-        )
-    )
-
-    root_ca = RootCABuilder(paths)
-    root_ca.build()
-
-
-def install_pki(paths):
-    # Install the PKI infrastructure
-    installer = Scaffolder(paths)
-    installer.cleanup()
-    installer.setup()
-    installer.db_files()
 
 
 if __name__ == "__main__":
