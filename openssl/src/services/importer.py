@@ -23,9 +23,9 @@ class Importer(Scaffolder):
             self.paths.ROOT_CRT.write_text(crt)
             self.paths.ROOT_KEY.write_text(key)
             self.paths.ROOT_PASS.write_text(passphrase)
-            self.paths.ROOT_CRT.chmod(0o444)
-            self.paths.ROOT_KEY.chmod(0o400)
-            self.paths.ROOT_PASS.chmod(0o400)
+            # self.paths.ROOT_CRT.chmod(0o444)
+            # self.paths.ROOT_KEY.chmod(0o400)
+            # self.paths.ROOT_PASS.chmod(0o400)
         except Exception as e:
             print(f"Error importing root certificate: {e}")
             raise PKIRootImportException()
@@ -45,9 +45,9 @@ class Importer(Scaffolder):
                 zip_ref.extractall(self.paths.PKI)
 
             # Set appropriate permissions for the imported files
-            self.paths.ROOT_CRT.chmod(0o444)
-            self.paths.ROOT_KEY.chmod(0o400)
-            self.paths.ROOT_PASS.chmod(0o400)
+            # self.paths.ROOT_CRT.chmod(0o444)
+            # self.paths.ROOT_KEY.chmod(0o400)
+            # self.paths.ROOT_PASS.chmod(0o400)
             return True
         except Exception as e:
             # Handle exceptions if needed, e.g., log the error

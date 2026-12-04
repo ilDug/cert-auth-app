@@ -39,7 +39,7 @@ class CABuilder:
         except subprocess.CalledProcessError as e:
             ic(e)
             raise PKIBuilderGenerateKeyException()
-        destination.chmod(0o400)
+        # destination.chmod(0o500)
 
     def set_passphrase(self, destination: Path, passphrase: str | None = None):
         """Salva la passphrase fornita o ne genera una casuale."""
@@ -72,7 +72,7 @@ class CABuilder:
                 ic(e)
                 raise PKIBuilderPassphraseException()
 
-        destination.chmod(0o400)
+        # destination.chmod(0o500)
 
 
 ####################################################################################
@@ -124,7 +124,7 @@ class RootCABuilder(CABuilder):
         try:
             cmd = cmds.parse_cmd(cmds.ROOT_CRT_GEN, values)
             subprocess.run(cmd, check=True)
-            cacrtpath.chmod(0o444)
+            # cacrtpath.chmod(0o544)
         except subprocess.CalledProcessError as e:
             ic(e)
             raise PKIBuilderCertificateIssueException()
