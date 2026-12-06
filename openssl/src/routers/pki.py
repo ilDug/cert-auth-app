@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, UploadFile, HTTPException
 from icecream import ic
 from fastapi.responses import FileResponse, PlainTextResponse
 
@@ -59,3 +59,20 @@ def export_pki(paths: AppPaths, background_tasks: BackgroundTasks):
         filename=zip_path.name,
         media_type="application/zip",
     )
+
+
+@router.post("/pki/import/archive")
+def import_pki(file: UploadFile):
+    if file.content_type not in [
+        "application/zip",
+        "application/zip-compressed",
+        "application/x-zip-compressed",
+    ]:
+        raise HTTPException(400, "il file deve essere un archivio zip")
+
+    raise HTTPException(400, "Import functionality not implemented yet")
+
+
+@router.post("/pki/import/root")
+def import_root_ca():
+    raise HTTPException(400, "Import functionality not implemented yet")
