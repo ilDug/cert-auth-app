@@ -1,8 +1,8 @@
 from typing import Annotated, Literal
+import pathlib as p
+from fastapi import APIRouter, Depends, Path, Query, Body, HTTPException
 
-from fastapi import APIRouter, Path, Query, Body, HTTPException
-
-from core.paths import AppPaths
+from core.paths import AppPaths, IssuesDir, IssuesType
 from services.pki import Pki
 from services.issuer import CertificateAuthority
 from services.handler import CertHandler
@@ -10,12 +10,10 @@ from models import LeafCertificateInputModel, PKIException
 
 router = APIRouter()
 
-IssuesType = Literal["server", "client"]
-
 
 @router.get("/{type}/certificates")
-async def list_certificates(type: Annotated[IssuesType, Path()], paths: AppPaths):
-    pki = Pki(paths, str(type).upper())
+async def list_certificates(type: IssuesType, paths: AppPaths):
+    pki = Pki(paths, type)
     certificates = await pki.list_certificates()
     return certificates
 
@@ -23,11 +21,11 @@ async def list_certificates(type: Annotated[IssuesType, Path()], paths: AppPaths
 @router.post("/{type}/certificates")
 async def create_certificate(
     paths: AppPaths,
-    type: Annotated[IssuesType, Path()],
+    type: IssuesType,
     cert: Annotated[LeafCertificateInputModel, Body()],
     force: Annotated[bool, Query()] = False,
 ):
-    ca = CertificateAuthority(paths, str(type).upper())
+    ca = CertificateAuthority(paths, type)
     try:
         ca.issue_certificate(cert, force)
         return True
@@ -38,14 +36,9 @@ async def create_certificate(
 
 
 @router.get("/{type}/certificates/{common_name}")
-async def get_certificate(
-    paths: AppPaths,
-    type: Annotated[IssuesType, Path()],
-    common_name: Annotated[str, Path()],
-    force: Annotated[bool, Query()] = False,
-):
+async def get_certificate(dir: IssuesDir, common_name: Annotated[str, Path()]):
     try:
-        dir = paths.SERVERS if type == "server" else paths.CLIENTS
+
         handler = CertHandler(common_name, dir)
         cert = handler.get_certificate(with_pem_output=True)
         return cert
@@ -56,7 +49,17 @@ async def get_certificate(
 
 
 @router.get("/{type}/keys")
-async def list_keys(type: Annotated[IssuesType, Path()], paths: AppPaths):
-    pki = Pki(paths, str(type).upper())
+async def list_keys(type: IssuesType, paths: AppPaths):
+    pki = Pki(paths, type)
     keys = pki.list_keys()
     return keys
+
+
+@router.delete("/{type}/certificates/{common_name}")
+async def delete_certificate(
+    dir: IssuesDir,
+    common_name: Annotated[str, Path()],
+):
+    handler = CertHandler(common_name, dir)
+    handler.delete()
+    return True

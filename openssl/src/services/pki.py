@@ -33,11 +33,11 @@ class Pki:
         typ (Literal["SERVER", "CLIENT"]): The type of certificates to manage.
     """
 
-    def __init__(self, path: PkiPaths, typ: Literal["SERVER", "CLIENT"] = "SERVER"):
+    def __init__(self, path: PkiPaths, typ: Literal["server", "client"] = "server"):
         """Seleziona la directory dei certificati server o client."""
 
         self.path = path
-        self.wd = path.SERVERS if typ == "SERVER" else path.CLIENTS
+        self.wd = path.SERVERS if typ == "server" else path.CLIENTS
 
     async def list_certificates(self):
         """List all certificates in the PKI issues TYPE folder."""

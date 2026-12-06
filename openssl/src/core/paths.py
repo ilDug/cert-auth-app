@@ -1,10 +1,11 @@
 from functools import lru_cache
 from pathlib import Path
+import pathlib
 from typing import Annotated, Literal
-
 from fastapi import Depends
 from icecream import ic
 from pydantic_settings import BaseSettings, SettingsConfigDict
+import fastapi
 
 ic.configureOutput(includeContext=True)
 
@@ -61,3 +62,13 @@ def get_paths() -> PkiPaths:
 
 
 AppPaths = Annotated[PkiPaths, Depends(get_paths)]
+
+
+IssuesType = Annotated[Literal["server", "client"], fastapi.Path()]
+
+
+def get_type_dir(paths: AppPaths, type: IssuesType):
+    return paths.SERVERS if type == "server" else paths.CLIENTS
+
+
+IssuesDir = Annotated[pathlib.Path, Depends(get_type_dir)]

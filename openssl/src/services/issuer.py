@@ -20,7 +20,7 @@ class CertificateAuthority:
     def __init__(
         self,
         paths: PkiPaths,
-        type: Literal["SERVER", "CLIENT"] = "SERVER",
+        type: Literal["server", "client"] = "server",
     ):
         """Configura il tipo di certificato e i percorsi della PKI."""
 
@@ -65,14 +65,14 @@ class CertificateAuthority:
 
     def cn_exists(self, cn: str) -> bool:
         """Check if a certificate with the given common name exists."""
-        folder = self.paths.SERVERS if self.type == "SERVER" else self.paths.CLIENTS
+        folder = self.paths.SERVERS if self.type == "server" else self.paths.CLIENTS
         path = folder / cn
         return (path / f"{cn}.crt").exists()
 
     def _mk_working_dir(self, model: LeafCertificateInputModel) -> Path:
         """Crea e restituisce la directory di lavoro per il common name indicato."""
         wd = (
-            self.paths.SERVERS if self.type == "SERVER" else self.paths.CLIENTS
+            self.paths.SERVERS if self.type == "server" else self.paths.CLIENTS
         ) / model.common_name
 
         wd.mkdir(parents=True, exist_ok=True)
@@ -88,7 +88,7 @@ class CertificateAuthority:
         self, architect: Architect, model: LeafCertificateInputModel, wd: Path
     ) -> Path:
         """Genera le estensioni appropriate per un certificato server o client."""
-        if self.type == "SERVER":
+        if self.type == "server":
             return architect.server_extensions(model, output_dir=wd)
         else:
             return architect.client_extensions(model, output_dir=wd)
@@ -138,9 +138,9 @@ class CertificateAuthority:
         }
 
         # seleziona l'estensione corretta in base al tipo di certificato
-        if self.type == "SERVER":
+        if self.type == "server":
             values["extension"] = "server_cert"
-        elif self.type == "CLIENT":
+        elif self.type == "client":
             values["extension"] = "client_cert"
 
         # general la lista dei comandi per la firma del certificato
