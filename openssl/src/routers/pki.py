@@ -14,15 +14,6 @@ from models import CertificateInputModel, RootPackage
 router = APIRouter()
 
 
-@router.post("/pki/root")
-def install_pki(paths: AppPaths, input: CertificateInputModel):
-    ic("Installing PKI root")
-    Scaffolder(paths).cleanup().setup().db_files()
-    Architect(paths).root_config(input)
-    RootCABuilder(paths).build()
-    return {"PKI": "recreated", "Root": "generated", "CA": input.common_name}
-
-
 @router.get("/pki/root/download", response_class=FileResponse)
 def download_root_ca(paths: AppPaths, background_tasks: BackgroundTasks):
     pki = Pki(paths)
@@ -33,6 +24,22 @@ def download_root_ca(paths: AppPaths, background_tasks: BackgroundTasks):
         filename=zip_path.name,
         media_type="application/zip",
     )
+
+
+@router.post("/pki/root/import")
+async def import_root_ca(input: RootPackage, paths: AppPaths) -> bool:
+    importer = Importer(paths)
+    await importer.import_root(**input.model_dump(by_alias=True))
+    return True
+
+
+@router.post("/pki/root")
+def install_pki(paths: AppPaths, input: CertificateInputModel):
+    ic("Installing PKI root")
+    Scaffolder(paths).cleanup().setup().db_files()
+    Architect(paths).root_config(input)
+    RootCABuilder(paths).build()
+    return {"PKI": "recreated", "Root": "generated", "CA": input.common_name}
 
 
 @router.post("/pki/intermediate")
@@ -62,7 +69,7 @@ def export_pki(paths: AppPaths, background_tasks: BackgroundTasks):
     )
 
 
-@router.post("/pki/import/archive")
+@router.post("/pki/import")
 async def import_pki(file: UploadFile, bt: BackgroundTasks, paths: AppPaths) -> bool:
     if file.content_type not in [
         "application/zip",
@@ -74,11 +81,4 @@ async def import_pki(file: UploadFile, bt: BackgroundTasks, paths: AppPaths) -> 
     importer = Importer(paths)
     zip_path = await importer.replace_pki(file)
     bt.add_task(cleanup_tmp_file, zip_path)
-    return True
-
-
-@router.post("/pki/import/root")
-async def import_root_ca(input: RootPackage, paths: AppPaths) -> bool:
-    importer = Importer(paths)
-    await importer.import_root(**input.model_dump(by_alias=True))
     return True
