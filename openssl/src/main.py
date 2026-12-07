@@ -1,5 +1,5 @@
 from datetime import datetime
-from core.config import CORS, get_settings, AppConfig
+from core.config import CORS, get_settings
 from core.paths import get_paths, AppPaths
 from core.handlers.exception_handlers import (
     http_rewrite_header_handler,
@@ -36,7 +36,8 @@ app.add_exception_handler(HTTPException, http_rewrite_header_handler)
 
 # MIDDLEWARE
 app.add_middleware(CORSMiddleware, **CORS)
-# app.add_middleware(SecurityTokenMiddleware, token=get_settings().SECURITY_TOKEN)
+if get_settings().MODE == "production":
+    app.add_middleware(SecurityTokenMiddleware, token=get_settings().SECURITY_TOKEN)
 
 
 @app.middleware("http")
@@ -59,7 +60,9 @@ app.include_router(certificates_router, prefix="/api")
 
 
 # FRONTEND
-# app.frontend("/", directory=settings.NG_PATH, fallback="index.html")
+if get_settings().MODE != "production":
+    app.frontend("/", directory=get_settings().FRONTEND_PATH, fallback="index.html")
+
 
 #  STATIC FILES
 # app.mount("/assets", StaticFiles(directory=ASSETS_PATH), name="static_media")
@@ -70,6 +73,7 @@ def get_info():
     return f"""API SERVER RUNNING... FASTAPI {fastapi.__version__}
 App version: {app.version}.
 Server time: {datetime.now()} (isoformat: {datetime.now().isoformat() })
+MODE: {get_settings().MODE}
 """
 
 
