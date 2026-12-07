@@ -3,9 +3,12 @@ import subprocess
 from datetime import datetime
 from enum import IntEnum
 from pathlib import Path
+
 from fastapi import HTTPException
+
 import core.openssl as cmds
 from models import Certificate, CertificateInfo, PKIHandlerException
+
 
 class ROWS(IntEnum):
     """Identifica le righe dell'output OpenSSL usate per leggere il certificato."""

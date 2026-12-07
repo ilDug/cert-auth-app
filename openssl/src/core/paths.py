@@ -1,11 +1,12 @@
+import pathlib
 from functools import lru_cache
 from pathlib import Path
-import pathlib
 from typing import Annotated, Literal
+
+import fastapi
 from fastapi import Depends
 from icecream import ic
 from pydantic_settings import BaseSettings, SettingsConfigDict
-import fastapi
 
 ic.configureOutput(includeContext=True)
 

@@ -1,12 +1,12 @@
-from typing import Annotated, Literal
-import pathlib as p
-from fastapi import APIRouter, Depends, Path, Query, Body, HTTPException
+from typing import Annotated
+
+from fastapi import APIRouter, Body, HTTPException, Path, Query
 
 from core.paths import AppPaths, IssuesDir, IssuesType
-from services.pki import Pki
-from services.issuer import CertificateAuthority
-from services.handler import CertHandler
 from models import LeafCertificateInputModel, PKIException
+from services.handler import CertHandler
+from services.issuer import CertificateAuthority
+from services.pki import Pki
 
 router = APIRouter()
 
@@ -29,8 +29,8 @@ async def create_certificate(
     try:
         ca.issue_certificate(cert, force)
         return True
-    except (PKIException, HTTPException) as e:
-        raise e
+    except (PKIException, HTTPException):
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -42,8 +42,8 @@ async def get_certificate(dir: IssuesDir, common_name: Annotated[str, Path()]):
         handler = CertHandler(common_name, dir)
         cert = handler.get_certificate(with_pem_output=True)
         return cert
-    except PKIException as e:
-        raise e
+    except PKIException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

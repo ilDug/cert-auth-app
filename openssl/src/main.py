@@ -1,15 +1,4 @@
 from datetime import datetime
-from core.config import CORS, get_settings
-from core.paths import get_paths, AppPaths
-from core.handlers.exception_handlers import (
-    http_rewrite_header_handler,
-    validation_exception_handler,
-    PKI_error_handler,
-)
-from core.middlewares import SecurityTokenMiddleware
-from core.version import API_VERSION
-from models import PKIException
-from routers import pki_router, certificates_router
 
 import fastapi
 from fastapi import FastAPI, HTTPException, Request
@@ -17,7 +6,19 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from icecream import ic
-from services.inspector import scan_pki, clear_inspector_cache
+
+from core.config import CORS, get_settings
+from core.handlers.exception_handlers import (
+    PKI_error_handler,
+    http_rewrite_header_handler,
+    validation_exception_handler,
+)
+from core.middlewares import SecurityTokenMiddleware
+from core.paths import get_paths
+from core.version import API_VERSION
+from models import PKIException
+from routers import certificates_router, pki_router
+from services.inspector import clear_inspector_cache, scan_pki
 
 ic.configureOutput(includeContext=True)
 

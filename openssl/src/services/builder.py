@@ -13,6 +13,7 @@ from models import (
     PKIIntermediateCrtNotVerifiedException,
 )
 
+
 class CABuilder:
     """Fornisce operazioni comuni per creare chiavi e passphrase delle CA."""
 

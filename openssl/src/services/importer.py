@@ -1,4 +1,5 @@
 import asyncio
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from fastapi import UploadFile
 from core.paths import PkiPaths
 from models import PKIImportingException, PKIRootImportException
 from services.scaffolder import Scaffolder
-import subprocess
+
 
 class Importer(Scaffolder):
     """Service for importing certificates and related data."""
@@ -69,7 +70,7 @@ class Importer(Scaffolder):
             )
             if cert_public_key.stdout != key_public_key.stdout:
                 raise ValueError("Root certificate and private key do not match")
-        except Exception as e:
+        except Exception:
             raise PKIRootImportException(
                 detail="Certificate can not be verified with the provided key and passphrase"
             )

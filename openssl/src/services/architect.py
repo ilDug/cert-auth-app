@@ -3,11 +3,12 @@ from string import Template
 
 from core.paths import PkiPaths
 from models import (
+    CertificateInputModel,
     IntermediateCertificateInputModel,
     LeafCertificateInputModel,
     RootCertificateInputModel,
-    CertificateInputModel,
 )
+
 
 class Architect:
     """Genera i file di configurazione ed estensione OpenSSL dai template della PKI."""

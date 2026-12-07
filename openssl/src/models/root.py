@@ -1,5 +1,6 @@
-from pydantic import BaseModel, Field, ConfigDict
 from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class RootPackage(BaseModel):

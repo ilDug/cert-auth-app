@@ -3,6 +3,7 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
+
 class CertificateInputModel(BaseModel):
     """Base model for certificate input data."""
 

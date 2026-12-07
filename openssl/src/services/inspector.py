@@ -1,8 +1,9 @@
 import datetime
 import subprocess
 from functools import lru_cache
-from fastapi import Request
+
 from cryptography import x509
+from fastapi import Request
 from icecream import ic
 
 from core.paths import PkiPaths
