@@ -14,6 +14,20 @@ def clear_inspector_cache():
     scan_pki.cache_clear()
 
 
+exclusions = [
+    [
+        # esclude tutti gli endpoints relativi alla root CA
+        ("/api/pki/root", "POST"),
+        # esclude tutti gli endpoints relativi all'importazione della PKI
+        ("/api/pki/import/archive", "POST"),
+    ],
+    [
+        # esclude tutti gli endpoints relativi all'intermediate CA
+        ("/api/pki/intermediate", "POST"),
+    ],
+]
+
+
 @lru_cache
 def scan_pki(paths: PkiPaths, request: Request):
     ic("INSPECTOR: Scanning PKI")
@@ -22,9 +36,9 @@ def scan_pki(paths: PkiPaths, request: Request):
     url = request.url.path
     method = request.method
     ####################################
-    if url == "/api/pki/root" and method == "POST":
-        # esclude tutti gli endpoints relativi alla root CA
-        return
+    for url, method in exclusions[0]:
+        if url == request.url.path and method == request.method:
+            return
     ####################################
     # Check if the root CA  folder exists
     if not paths.ROOT_CA.exists():
@@ -42,9 +56,9 @@ def scan_pki(paths: PkiPaths, request: Request):
         raise pki_exceptions.PKIRootCrtExpiredException()
 
     ####################################
-    if url == "/api/pki/intermediate" and method == "POST":
-        # esclude tutti gli endpoints relativi alla intermediate CA
-        return
+    for url, method in exclusions[1]:
+        if url == request.url.path and method == request.method:
+            return
     ####################################
 
     # Check if the intermediate CA folder exists

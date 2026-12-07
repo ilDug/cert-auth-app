@@ -8,7 +8,8 @@ from services.scaffolder import Scaffolder
 from services.architect import Architect
 from services.builder import RootCABuilder, IntermediateCABuilder
 from services.pki import Pki
-from models.certificate_input import CertificateInputModel
+from services.importer import Importer
+from models import CertificateInputModel, RootPackage
 
 router = APIRouter()
 
@@ -62,7 +63,7 @@ def export_pki(paths: AppPaths, background_tasks: BackgroundTasks):
 
 
 @router.post("/pki/import/archive")
-def import_pki(file: UploadFile):
+async def import_pki(file: UploadFile, bt: BackgroundTasks, paths: AppPaths) -> bool:
     if file.content_type not in [
         "application/zip",
         "application/zip-compressed",
@@ -70,9 +71,14 @@ def import_pki(file: UploadFile):
     ]:
         raise HTTPException(400, "il file deve essere un archivio zip")
 
-    raise HTTPException(400, "Import functionality not implemented yet")
+    importer = Importer(paths)
+    zip_path = await importer.replace_pki(file)
+    bt.add_task(cleanup_tmp_file, zip_path)
+    return True
 
 
 @router.post("/pki/import/root")
-def import_root_ca():
-    raise HTTPException(400, "Import functionality not implemented yet")
+async def import_root_ca(input: RootPackage, paths: AppPaths) -> bool:
+    importer = Importer(paths)
+    await importer.import_root(**input.model_dump(by_alias=True))
+    return True
