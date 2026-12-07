@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Body, HTTPException, Path, Query
 
 from core.paths import AppPaths, IssuesDir, IssuesType
-from models import LeafCertificateInputModel, PKIException
+from models import LeafCertificateInputModel, PKIException, Certificate, CertificateInfo
 from services.handler import CertHandler
 from services.issuer import CertificateAuthority
 from services.pki import Pki
@@ -12,7 +12,10 @@ router = APIRouter()
 
 
 @router.get("/{type}/certificates")
-async def list_certificates(type: IssuesType, paths: AppPaths):
+async def list_certificates(
+    type: IssuesType,
+    paths: AppPaths,
+) -> list[Certificate | CertificateInfo]:
     pki = Pki(paths, type)
     certificates = await pki.list_certificates()
     return certificates
@@ -24,7 +27,7 @@ async def create_certificate(
     type: IssuesType,
     cert: Annotated[LeafCertificateInputModel, Body()],
     force: Annotated[bool, Query()] = False,
-):
+) -> bool:
     ca = CertificateAuthority(paths, type)
     try:
         ca.issue_certificate(cert, force)
@@ -59,7 +62,7 @@ async def list_keys(type: IssuesType, paths: AppPaths):
 async def delete_certificate(
     dir: IssuesDir,
     common_name: Annotated[str, Path()],
-):
+) -> bool:
     handler = CertHandler(common_name, dir)
     handler.delete()
     return True

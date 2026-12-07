@@ -43,14 +43,15 @@ if get_settings().MODE == "production":
 
 @app.middleware("http")
 async def check_pki(request: Request, call_next):
-    try:
-        scan_pki(get_paths(), request)
-    except PKIException as exc:
-        clear_inspector_cache()
-        return await PKI_error_handler(request, exc)
-    except Exception:
-        clear_inspector_cache()
-        raise
+    if request.url.path.startswith("/api"):
+        try:
+            scan_pki(get_paths(), request)
+        except PKIException as exc:
+            clear_inspector_cache()
+            return await PKI_error_handler(request, exc)
+        except Exception:
+            clear_inspector_cache()
+            raise
 
     return await call_next(request)
 
