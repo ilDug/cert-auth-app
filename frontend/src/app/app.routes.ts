@@ -31,6 +31,7 @@ export const routes: Routes = [
             { path: ":key", component: KeysDisplayComponent }
         ]
     },
+    { path: "pki", redirectTo: "pki/ca", pathMatch: "full" },
     { path: "pki/ca", component: CertificationAuthority, title: "Certification Authority" },
     { path: "pki/builder/root", component: RootBuilder, title: "Generate Root Certificate" },
     { path: "pki/builder/intermediate", component: IntermediateBuilder, title: "Generate Intermediate Certificate" },

@@ -34,7 +34,7 @@ async def import_root_ca(input: RootPackage, paths: AppPaths) -> bool:
 
 
 @router.post("/pki/root")
-def install_pki(paths: AppPaths, input: CertificateInputModel):
+def install_pki(paths: AppPaths, input: CertificateInputModel) -> dict:
     ic("Installing PKI root")
     Scaffolder(paths).cleanup().setup().db_files()
     Architect(paths).root_config(input)

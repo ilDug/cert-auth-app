@@ -1,1 +1,63 @@
-<p>root works!</p>
+<h2 class="t-main px-5 mt-3">Create Root Certificate</h2>
+
+<div class="mx-auto w-100">
+  <div style="max-width: 600px">
+    <form novalidate>
+      <div class="field">
+        <label for="commonName">Common Name</label>
+        <input type="text" id="commonName" [formField]="form.commonName" />
+        @if (form.commonName().errors().length > 0 && form.commonName().touched()) {
+          <div class="error">
+            {{ form.commonName().errors()[0].message }}
+          </div>
+        }
+      </div>
+
+      <div class="field">
+        <label for="organization">Organization</label>
+        <input type="text" id="organization" [formField]="form.organization" />
+        @if (form.organization().errors().length > 0 && form.organization().touched()) {
+          <div class="error">
+            {{ form.organization().errors()[0].message }}
+          </div>
+        }
+      </div>
+
+      <div class="field">
+        <label for="organizationalUnit">Organizational Unit</label>
+        <input type="text" id="organizationalUnit" [formField]="form.organizationalUnit" />
+      </div>
+
+      <div class="field">
+        <label for="country">Country</label>
+        <input type="text" id="country" [formField]="form.country" />
+      </div>
+      <div class="field">
+        <label for="state">State</label>
+        <input type="text" id="state" [formField]="form.state" />
+      </div>
+
+      <div class="field">
+        <label for="locality">Locality</label>
+        <input type="text" id="locality" [formField]="form.locality" />
+      </div>
+
+      <div class="p-5 justify-end flex g-3">
+        <button class="btn btn-main" (click)="onSubmit($event)">
+          <i class="fa-light fa-save me-1"></i>
+          @if (form().submitting()) {
+            Creating...
+          } @else {
+            Create Root Certificate
+          }
+        </button>
+      </div>
+    </form>
+
+    @if (form().errors().length > 0) {
+      <div class="b-error-700 br-12 p-3">
+        <p class="t-error">{{ form().errors()[0].message }}</p>
+      </div>
+    }
+  </div>
+</div>
