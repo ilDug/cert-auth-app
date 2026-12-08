@@ -23,10 +23,10 @@ unique_subject      = no
 copy_extensions     = none
 
 [ policy_strict ]
-countryName             = match
+countryName             = supplied
 stateOrProvinceName     = optional
 localityName            = optional
-organizationName        = match
+organizationName        = supplied
 organizationalUnitName  = optional
 commonName              = supplied
 emailAddress            = optional
