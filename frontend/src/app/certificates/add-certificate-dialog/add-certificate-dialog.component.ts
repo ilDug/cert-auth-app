@@ -22,23 +22,23 @@ export class AddCertificateDialogComponent {
     #ref = inject(MatDialogRef);
     cert$ = inject(CertificatesService);
 
-    model = signal<LeafCertificateInputModel>({
-        country: 'IT',
-        state: '*',
-        locality: '*',
-        organization: '',
-        organizationalUnit: 'Information and Technology',
-        commonName: '',
-        days: 365,
-        wildcard: true,
-        altNames: []
-    });
+    // model = signal<LeafCertificateInputModel>({
+    //     country: 'IT',
+    //     state: '*',
+    //     locality: '*',
+    //     organization: '',
+    //     organizationalUnit: 'Information and Technology',
+    //     commonName: '',
+    //     days: 365,
+    //     wildcard: true,
+    //     altNames: []
+    // });
 
-    form = form(this.model, (schema) => {
-        required(schema.commonName, { message: 'Common Name is required' });
-        min(schema.days, 2, { message: 'Minimum value is 2' });
-        max(schema.days, 1825, { message: 'Maximum value is 1825' });
-    })
+    // form = form(this.model, (schema) => {
+    //     required(schema.commonName, { message: 'Common Name is required' });
+    //     min(schema.days, 2, { message: 'Minimum value is 2' });
+    //     max(schema.days, 1825, { message: 'Maximum value is 1825' });
+    // })
 
 
     addCertificate(event: SubmitEvent) {

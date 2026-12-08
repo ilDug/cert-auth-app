@@ -4,15 +4,15 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { registerLocaleData } from '@angular/common';
 import localeIt from '@angular/common/locales/it';
 import { routes } from './app.routes';
-import { logInterceptor } from './core/interceptors/log.interceptor';
+import { logInterceptor, pkiInterceptor } from '@app/core/interceptors';
 
 registerLocaleData(localeIt);
 
 export const appConfig: ApplicationConfig = {
-  providers: [
-    provideBrowserGlobalErrorListeners(),
+    providers: [
+        provideBrowserGlobalErrorListeners(),
         provideRouter(routes, withComponentInputBinding()),
-        provideHttpClient(withInterceptors([logInterceptor])),
+        provideHttpClient(withInterceptors([pkiInterceptor, logInterceptor])),
         { provide: LOCALE_ID, useValue: 'it-IT' },
-  ]
+    ]
 };
