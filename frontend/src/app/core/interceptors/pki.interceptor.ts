@@ -33,7 +33,7 @@ export const pkiInterceptor: HttpInterceptorFn = (req, next) => {
 
                 } else if (3000 <= pkiErrorCode && pkiErrorCode < 4000) {
                     console.log('Intermediate certificate error');
-
+                    void router.navigate(['/pki/builder/intermediate'], { queryParams: { error: pkiErrorCode } });
                 } else if (4000 <= pkiErrorCode && pkiErrorCode < 5000) {
                     console.log('Import error');
 

@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CertificateInputModel } from '@app/core/interfaces'
 import { form, FormField, required, schema, submit } from '@angular/forms/signals'
-import { catchError, lastValueFrom, map, of, tap, throwError } from 'rxjs';
+import { catchError, lastValueFrom, map, of, tap } from 'rxjs';
 import { Router } from '@angular/router';
 
 
@@ -50,7 +50,7 @@ export class RootBuilder {
         })
 
         if (success) {
-            await this.router.navigate(['/certificates']);
+            await this.router.navigate(['/pki/builder/intermediate']);
         }
     }
 
