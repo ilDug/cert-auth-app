@@ -7,6 +7,9 @@ import { KeysListComponent } from './keys/keys-list/keys-list.component';
 import { KeysDisplayComponent } from './keys/keys-display/keys-display.component';
 import { CertsDisplayComponent } from './certificates/certs-display/certs-display.component';
 import { RootComponent } from './root/root.component';
+import { CertificationAuthority } from '@app/certification-authority/certification-authority'
+import { RootBuilder } from '@app/pki-builder/root/root'
+import { IntermediateBuilder } from '@app/pki-builder/intermediate/intermediate'
 
 export const routes: Routes = [
     { path: "", pathMatch: "full", redirectTo: "certificates" },
@@ -28,6 +31,8 @@ export const routes: Routes = [
             { path: ":key", component: KeysDisplayComponent }
         ]
     },
-    { path: "root", component: RootComponent, title: "Certificate Athority" },
+    { path: "pki/ca", component: CertificationAuthority, title: "Certification Authority" },
+    { path: "pki/builder/root", component: RootBuilder, title: "Generate Root Certificate" },
+    { path: "pki/builder/intermediate", component: IntermediateBuilder, title: "Generate Intermediate Certificate" },
     { path: "settings", component: SettingsComponent, title: "Settings" }
 ];
