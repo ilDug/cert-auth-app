@@ -22,13 +22,13 @@ export interface CertificateInputModel {
     state?: string;
     locality?: string;
     organization: string;
-    organizational_unit?: string;
-    common_name: string;
+    organizationalUnit?: string;
+    commonName: string;
 }
 
 
 export interface LeafCertificateInputModel extends CertificateInputModel {
     days: number;
     wildcard: boolean;
-    alt_names: string[];
+    altNames: string[];
 } 
