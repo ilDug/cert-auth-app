@@ -6,7 +6,6 @@ import { KeysComponent } from './keys/keys.component';
 import { KeysListComponent } from './keys/keys-list/keys-list.component';
 import { KeysDisplayComponent } from './keys/keys-display/keys-display.component';
 import { CertsDisplayComponent } from './certificates/certs-display/certs-display.component';
-import { RootComponent } from './root/root.component';
 import { CertificationAuthority } from '@app/certification-authority/certification-authority'
 import { RootBuilder } from '@app/pki-builder/root/root'
 import { IntermediateBuilder } from '@app/pki-builder/intermediate/intermediate'
