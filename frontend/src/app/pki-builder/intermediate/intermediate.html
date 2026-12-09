@@ -1,8 +1,9 @@
-<p>intermediate works!</p>
-<h2 class="t-main px-5 mt-3">Create Intermediate Certificate</h2>
+<h2 class="t-main px-5 mt-3 t-center">
+    <i class="fa fa-route-interstate t-accent mr-3"></i>
+    Create Intermediate Certificate</h2>
 
-<div class="mx-auto w-100">
-  <div style="max-width: 600px">
+<div class="w-100">
+  <div style="max-width: 600px" class="mx-auto">
     <form novalidate>
       <div class="field">
         <label for="commonName">Common Name</label>
@@ -49,7 +50,7 @@
           @if (form().submitting()) {
             Creating...
           } @else {
-            Create Root Certificate
+            Create Intermediate Certificate
           }
         </button>
       </div>
