@@ -24,9 +24,9 @@ import { APP_VERSION } from './core/version'
                         <i class="fa-solid fa-key-skeleton-left-right"></i>
                         <span class="link-description">chiavi</span>
                     </li>                    
-                    <li [routerLink]="['/root']" routerLinkActive="active">
+                    <li [routerLink]="['/pki/ca']" routerLinkActive="active">
                         <i class="fa-solid fa-route-interstate"></i>
-                        <span class="link-description">root</span>
+                        <span class="link-description">Cert. Auth.</span>
                     </li>
                     <li [routerLink]="['/settings']" routerLinkActive="active">
                         <i class="fa-solid fa-cog"></i>

@@ -1,9 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { CertificateInputModel } from '@app/core/interfaces'
 import { form, FormField, required, schema, submit } from '@angular/forms/signals'
 import { catchError, lastValueFrom, map, of, tap } from 'rxjs';
 import { Router } from '@angular/router';
+import { NgxToastService } from '@ildug/ngx-toast';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 
 
 @Component({
@@ -15,6 +16,7 @@ import { Router } from '@angular/router';
 export class RootBuilder {
     http = inject(HttpClient)
     router = inject(Router)
+    toast = inject(NgxToastService)
 
 
     model = signal<CertificateInputModel>({
@@ -50,7 +52,10 @@ export class RootBuilder {
         })
 
         if (success) {
-            await this.router.navigate(['/pki/builder/intermediate']);
+            this.toast.info('Root certificate created successfully', 3000);
+            setTimeout(async () => {
+                await this.router.navigate(['/pki/builder/intermediate']);
+            }, 3000);
         }
     }
 

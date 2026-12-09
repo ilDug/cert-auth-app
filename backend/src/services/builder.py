@@ -121,6 +121,7 @@ class RootCABuilder(CABuilder):
             "passphrasepath": passphrasepath,
             "cakeypath": cakeypath,
             "cacrtpath": cacrtpath,
+            "days": 3650,
         }
         try:
             cmd = cmds.parse_cmd(cmds.ROOT_CRT_GEN, values)

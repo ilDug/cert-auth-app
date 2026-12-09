@@ -9,7 +9,8 @@ from typing import Literal
 import core.openssl as cmds
 from core.paths import PkiPaths
 from services.handler import CertHandler
-
+from services.inspector import ca_details
+from models import PkiDetails
 
 class CertificateType(IntEnum):
     """Identifica i campi di una riga del database dei certificati."""
@@ -111,9 +112,19 @@ class Pki:
 
         return zip_path
 
-    def show_issuer(self):
+    async def show_issuer(self) -> PkiDetails:
         """Show the issuer INTERMEDIATE CA certificate details."""
+        def run_cert_show():
+            crt = self.path.INTERMEDIATE_CRT
+            cmd = cmds.parse_cmd(cmds.CRT_SHOW, {"crtpath": crt})
+            return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
 
-        crt = self.path.INTERMEDIATE_CRT
-        cmd = cmds.parse_cmd(cmds.CRT_SHOW, {"crtpath": crt})
-        return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+        details_raw, info = await asyncio.gather(
+            ca_details(self.path),
+            asyncio.to_thread(run_cert_show)
+        )
+
+        details = PkiDetails(**details_raw)
+        details.info = info
+
+        return details

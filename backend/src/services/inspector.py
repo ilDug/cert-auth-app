@@ -2,6 +2,7 @@ import datetime
 import subprocess
 from functools import lru_cache
 
+import aiofiles
 from cryptography import x509
 from fastapi import Request
 from icecream import ic
@@ -127,4 +128,30 @@ def scan_pki(paths: PkiPaths, request: Request):
             text=True,
         )
     except subprocess.CalledProcessError as exc:
+        raise pki_exceptions.PKIIntermediateCrtNotVerifiedException() from exc
+
+
+async def ca_details(paths: PkiPaths) -> dict:
+    try:
+        async with aiofiles.open(paths.INTERMEDIATE_CRT, "rb") as f:
+            intermediate_data = await f.read()
+            intermediate_cert = x509.load_pem_x509_certificate(intermediate_data)
+        async with aiofiles.open(paths.ROOT_CRT, "rb") as f:
+            root_data = await f.read()
+            root_cert = x509.load_pem_x509_certificate(root_data)
+        # constraints = cert.extensions.get_extension_for_class(
+        #     x509.BasicConstraints
+        # ).value
+        # key_usage = None
+        # try:
+        #     key_usage = cert.extensions.get_extension_for_class(x509.KeyUsage).value
+        # except x509.ExtensionNotFound:
+        #     pass
+        return {
+            "subject": intermediate_cert.subject.rfc4514_string(),
+            "issuer": root_cert.subject.rfc4514_string(),
+            "subject_exp": intermediate_cert.not_valid_after_utc,
+            "root_exp": root_cert.not_valid_after_utc,
+        }
+    except Exception as exc:
         raise pki_exceptions.PKIIntermediateCrtNotVerifiedException() from exc
