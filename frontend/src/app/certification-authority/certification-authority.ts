@@ -21,4 +21,8 @@ export class CertificationAuthority {
     downloadRoot() {
         throw new Error('Not implemented');
     }
+
+    splitInfo(info: string) {
+        return info.split(',');
+    }
 }

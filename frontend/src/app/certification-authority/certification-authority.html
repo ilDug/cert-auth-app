@@ -38,24 +38,39 @@
   } @else {
     <h2 class="mt-3 t-main">Intermediate Certificate Info</h2>
 
-    <table>
-      <tr>
-        <th>Subject</th>
-        <td>{{ info().subject }}</td>
-      </tr>
-      <tr>
-        <th>Issuer</th>
-        <td>{{ info().issuer }}</td>
-      </tr>
-      <tr>
-        <th>Intermediate Expiration</th>
-        <td>{{ info().subjectExp | date }}</td>
-      </tr>
-      <tr>
-        <th>Root Expiration</th>
-        <td>{{ info().rootExp | date }}</td>
-      </tr>
-    </table>
+    <div class="b-gray-700 br-12 p-3 pos-relative mb-1">
+      <table>
+        <tr>
+          <th style="vertical-align: top">ROOT</th>
+          <td>
+            @for (item of splitInfo(info().issuer); track $index) {
+              {{ item }} <br />
+            }
+          </td>
+        </tr>
+        <tr>
+          <th>Root Expiration</th>
+          <td>{{ info().rootExp | date }}</td>
+        </tr>
+      </table>
+    </div>
+    <div class="b-gray-700 br-12 p-3 pos-relative">
+      <table>
+        <tr>
+          <th style="vertical-align: top">INTERMEDIATE</th>
+          <td>
+            @for (item of splitInfo(info().subject); track $index) {
+              {{ item }} <br />
+            }
+          </td>
+        </tr>
+
+        <tr>
+          <th>Intermediate Expiration</th>
+          <td>{{ info().subjectExp | date }}</td>
+        </tr>
+      </table>
+    </div>
 
     <div class="pos-relative bg-gray-900 p-2 br-5 mt-3">
       <a
