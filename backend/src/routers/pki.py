@@ -4,7 +4,7 @@ from icecream import ic
 
 from core.paths import AppPaths
 from core.utils import cleanup_tmp_file
-from models import CertificateInputModel, RootPackage
+from models import CertificateInputModel, RootPackage, PkiDetails
 from services.architect import Architect
 from services.builder import IntermediateCABuilder, RootCABuilder
 from services.importer import Importer
@@ -50,10 +50,10 @@ def install_intermediate_ca(paths: AppPaths, input: CertificateInputModel):
     return {"PKI": "recreated", "Intermediate": "generated", "CA": input.common_name}
 
 
-@router.get("/pki/intermediate", response_class=PlainTextResponse)
-def get_intermediate_details(paths: AppPaths):
+@router.get("/pki/intermediate")
+async def get_intermediate_details(paths: AppPaths) -> PkiDetails:
     pki = Pki(paths)
-    intermediate_info = pki.show_issuer()
+    intermediate_info = await pki.show_issuer()
     return intermediate_info
 
 

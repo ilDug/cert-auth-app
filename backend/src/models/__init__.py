@@ -3,3 +3,4 @@ from .certificate import *
 from .certificate_input import *
 from .pki_exceptions import *
 from .root import *
+from .pki_details import *
