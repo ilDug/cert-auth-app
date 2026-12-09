@@ -1,7 +1,7 @@
 @if (certs$.PENDING()) {
   <p>Loading certificates...</p>
 } @else if (certs$.ERROR()) {
-  <p class="t-error">Error loading certificates.: {{ certs$.ERROR() }}</p>
+  <p class="t-error">Error loading certificates.: {{ certs$.ERROR() | json}}</p>
 } @else {
   <div class="p-3">
     <table class="table">

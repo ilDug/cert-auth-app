@@ -1,7 +1,8 @@
 import { HttpClient, httpResource } from '@angular/common/http';
-import { Injectable, inject, linkedSignal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal } from '@angular/core';
 import { CertificateInfo, LeafCertificateInputModel } from '../interfaces';
 import { finalize, Observable } from 'rxjs';
+import type { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable({
     providedIn: 'root'
@@ -18,7 +19,7 @@ export class CertificatesService {
     resource = httpResource<CertificateInfo[]>(() => `/api/server/certificates`, { defaultValue: [], parse: this.#parser })
     list = this.resource.value
     PENDING = linkedSignal<boolean>(() => this.resource.isLoading())
-    ERROR = this.resource.error
+    ERROR = computed(() => (this.resource.error() as HttpErrorResponse).error.error)
 
     /** method to INSERT object to server */
     add(model: LeafCertificateInputModel): Observable<boolean> {

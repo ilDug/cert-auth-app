@@ -41,7 +41,7 @@ export class PKIService {
 
     // scarica il file del root certificate
     public downloadRoot(): Observable<string> {
-        return this.http.get(`/api/pki/download-root`, { responseType: 'blob', observe: 'response' })
+        return this.http.get(`/api/pki/root/download`, { responseType: 'blob', observe: 'response' })
             .pipe(
                 this.extractFilenameForBlob,
                 this.downloadBlob
@@ -56,7 +56,7 @@ export class PKIService {
 
     public uploadRoot(crt: string, key: string, passphrase: string): Observable<boolean> {
         const body = { crt, key, passphrase }
-        return this.http.post<boolean>(`/api/pki/import/root`, body)
+        return this.http.post<boolean>(`/api/pki/root/import`, body)
     }
 
 

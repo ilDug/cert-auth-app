@@ -15,7 +15,9 @@ router = APIRouter()
 
 
 @router.get("/pki/root/download", response_class=FileResponse)
-def download_root_ca(paths: AppPaths, background_tasks: BackgroundTasks):
+def download_root_ca(
+    paths: AppPaths, background_tasks: BackgroundTasks
+) -> FileResponse:
     pki = Pki(paths)
     zip_path = pki.download_root()
     background_tasks.add_task(cleanup_tmp_file, zip_path)
@@ -58,7 +60,7 @@ async def get_intermediate_details(paths: AppPaths) -> PkiDetails:
 
 
 @router.get("/pki/export", response_class=FileResponse)
-def export_pki(paths: AppPaths, background_tasks: BackgroundTasks):
+def export_pki(paths: AppPaths, background_tasks: BackgroundTasks) -> FileResponse:
     pki = Pki(paths)
     zip_path = pki.export()
     background_tasks.add_task(cleanup_tmp_file, zip_path)
@@ -81,4 +83,11 @@ async def import_pki(file: UploadFile, bt: BackgroundTasks, paths: AppPaths) -> 
     importer = Importer(paths)
     zip_path = await importer.replace_pki(file)
     bt.add_task(cleanup_tmp_file, zip_path)
+    return True
+
+
+@router.delete("/pki/reset")
+def reset_pki(paths: AppPaths) -> bool:
+    ic("Resetting PKI")
+    Scaffolder(paths).cleanup()
     return True
