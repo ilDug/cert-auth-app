@@ -2,7 +2,7 @@ export interface CertificateInfo {
     commonName: string;
     serial: number;
     fingerprint: string;
-    expDate: string;
+    expDate: Date;
     subject: string;
     altNames: string[];
     isExpired: boolean;

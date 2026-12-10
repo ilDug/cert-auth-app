@@ -6,7 +6,7 @@
       <i class="fa-light fa-trash me-1"></i>
       delete
     </a>
-    <a class="btn btn-vice" [pem-download]="pem()" filename="{{ subject() }}.crt">
+    <a class="btn btn-vice" [pem-download]="cert().crtPem" filename="{{ subject() }}.crt">
       <i class="fa-light fa-download me-1"></i>
       download
     </a>
@@ -16,13 +16,35 @@
     </a>
   </div>
 
+  <div class="b-main-500 br-12 p-3 mb-3" style="max-width: 800px">
+    <h4><i class="fa-thin fa-certificate me-2 t-main"></i> {{ cert().subject }}</h4>
+    <dl class="description">
+      <dt>Common Name</dt>
+      <dd class="t-accent">{{ cert().commonName }}</dd>
+      <dt>Serial</dt>
+      <dd>{{ cert().serial }}</dd>
+      <dt>Fingerprint</dt>
+      <dd class="ff-mono t-sm" >{{ cert().fingerprint }}</dd>
+      <dt>Expiration Date</dt>
+      <dd>{{ cert().expDate | date }}</dd>
+      <dt>Expired</dt>
+      <dd>{{ cert().isExpired ? 'Yes' : 'No' }}</dd>
+      <dt>Alternative Names</dt>
+      <dd>
+      @for(name of cert().altNames; track name) {
+       <span class="br-5 bg-charm t-white p-1 me-3">{{ name }}</span>
+      }
+      </dd>
+    </dl>
+  </div>
+
   <div>
     <ul class="header-tabs">
-      <li [ngClass]="{ active: tab() == 'info' }" (click)="tab.set('info')">
+      <li [class.active]="tab() == 'info'" (click)="tab.set('info')">
         <i class="fa-solid fa-file-certificate mr-2"></i>
         info
       </li>
-      <li [ngClass]="{ active: tab() == 'pem' }" (click)="tab.set('pem')">
+      <li [class.active]="tab() == 'pem'" (click)="tab.set('pem')">
         <i class="fa-solid fa-code mr-2"></i>
         pem
       </li>
@@ -30,35 +52,50 @@
   </div>
 
   <div class="pos-relative bg-gray-900 p-2 br-5">
-    @switch (tab()) {
-      @case ('info') {
-        <a
-          [cdkCopyToClipboard]="info()"
-          matTooltip="copy"
-          class="pos-absolute"
-          style="right: 1rem; top: 1rem"
-        >
-          <i class="fa-light fa-copy fa-2x t-main"></i>
-        </a>
-        @if (infoResource.isLoading()) {
-          <p>Loading info...</p>
-        } @else {
-          <pre class="t-sm p-2">{{ info() }}</pre>
+    @if (certResource.error()) {
+      <p class="t-error">{{ certResource.error() }}</p>
+    } @else {
+      @switch (tab()) {
+        @case ('info') {
+          @if (certResource.isLoading()) {
+            <p>Loading info...</p>
+          } @else {
+            <a
+              [cdkCopyToClipboard]="cert().crt"
+              matTooltip="copy"
+              class="pos-absolute"
+              style="right: 1rem; top: 1rem"
+            >
+              <i class="fa-light fa-copy fa-2x t-main"></i>
+            </a>
+            <div class="grid-2 g-2">
+                <pre class="t-sm p-2">{{ cert().crt }}</pre>
+            </div>
+          }
         }
-      }
-      @case ('pem') {
-        <a
-          [cdkCopyToClipboard]="pem()"
-          matTooltip="copy"
-          class="pos-absolute"
-          style="right: 1rem; top: 1rem"
-        >
-          <i class="fa-light fa-copy fa-2x t-main"></i>
-        </a>
-        @if (pemResource.isLoading()) {
-          <p>Loading PEM...</p>
-        } @else {
-          <pre class="t-sm p-2">{{ pem() }}</pre>
+        @case ('pem') {
+          @if (certResource.isLoading()) {
+            <p>Loading PEM...</p>
+          } @else {
+            <a
+              [cdkCopyToClipboard]="cert().fullchainPem"
+              matTooltip="copy"
+              class="pos-absolute"
+              style="right: 1rem; top: 1rem"
+            >
+              <i class="fa-light fa-copy fa-2x t-main"></i>
+            </a>
+            <div class="grid-2 g-2">
+                <div>
+                    <h5>Certificate PEM</h5>
+                    <pre class="t-sm p-2">{{ cert().crtPem }}</pre>
+                </div>
+                <div>
+                    <h5>Full Chain PEM</h5>
+                    <pre class="t-sm p-2">{{ cert().fullchainPem }}</pre>
+                </div>
+            </div>
+          }
         }
       }
     }
