@@ -19,7 +19,10 @@ export class CertificatesService {
     resource = httpResource<CertificateInfo[]>(() => `/api/server/certificates`, { defaultValue: [], parse: this.#parser })
     list = this.resource.value
     PENDING = linkedSignal<boolean>(() => this.resource.isLoading())
-    ERROR = computed(() => (this.resource.error() as HttpErrorResponse).error.error)
+    ERROR = computed(() => {
+        const response = (this.resource.error() as HttpErrorResponse);
+        return response?.error?.error ?? null;
+    })
 
     /** method to INSERT object to server */
     add(model: LeafCertificateInputModel): Observable<boolean> {
