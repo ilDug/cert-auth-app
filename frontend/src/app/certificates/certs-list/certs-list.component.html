@@ -17,17 +17,23 @@
       </thead>
       <tbody>
         @for (c of certs$.list(); track c.serial) {
-          <tr [routerLink]="['/certificates', c.commonName]" style="cursor: pointer;">
+          <tr [routerLink]="['/certificates', c.commonName]" style="cursor: pointer; vertical-align:top;">
             <th scope="row">{{ $index + 1 }}</th>
             <td>{{ c.commonName }}</td>
             <td>{{ c.serial }}</td>
-            <td>{{ c.fingerprint }}</td>
+            <td class="f-mono">{{ c.fingerprint }}</td>
             <td>{{ c.expDate | date }}</td>
-            <td>{{ c.subject }}</td>
+            <td><small> {{ c.subject }} </small></td>
+            <td>
+                @for(name of c.altNames; track name){
+                    <span class="t-main"> {{ name }} </span> 
+                    @if(!$last){ <br>}
+                  }
+            </td>
           </tr>
         } @empty {
           <tr class="t-center t-xl t-warn">
-            <td [colSpan]="6">No certificates found</td>
+            <td [colSpan]="7">No certificates found</td>
           </tr>
         }
       </tbody>

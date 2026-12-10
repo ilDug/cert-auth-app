@@ -10,5 +10,5 @@ import { RouterModule } from '@angular/router';
     styles: ``
 })
 export class CertsListComponent {
-    certs$ = inject(CertificatesService);
+  certs$ = inject(CertificatesService);
 }
