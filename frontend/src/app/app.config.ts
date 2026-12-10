@@ -12,7 +12,7 @@ export const appConfig: ApplicationConfig = {
     providers: [
         provideBrowserGlobalErrorListeners(),
         provideRouter(routes, withComponentInputBinding()),
-        provideHttpClient(withInterceptors([pkiInterceptor, logInterceptor])),
+        provideHttpClient(withInterceptors([logInterceptor, pkiInterceptor])),
         { provide: LOCALE_ID, useValue: 'it-IT' },
     ]
 };

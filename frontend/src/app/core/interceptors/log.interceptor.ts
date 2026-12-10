@@ -20,10 +20,12 @@ export const logInterceptor: HttpInterceptorFn = (req, next) => {
 
                 const error = headers.has('X-Error')
                     ? headers.get('X-Error')
-                    : err.error.error
+                    : err.error?.error
+                // ? err.error.error
+                // : err.message
 
                 toast.error(error, 10000)
-                return throwError(() => err)
+                return throwError(() => error)
             })
         )
 };

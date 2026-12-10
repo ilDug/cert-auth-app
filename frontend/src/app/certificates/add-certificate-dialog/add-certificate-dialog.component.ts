@@ -6,9 +6,9 @@ import { CertificatesService } from '@app/core/services';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { NgxToastService } from '@ildug/ngx-toast';
-import { form, FormField, required, min, max, submit } from '@angular/forms/signals';
+import { form, FormField, required, min, max, submit, applyEach } from '@angular/forms/signals';
 import { LeafCertificateInputModel } from '@app/core/interfaces';
-import { catchError, lastValueFrom, map, of } from 'rxjs';
+import { catchError, lastValueFrom, map, of, tap } from 'rxjs';
 
 interface formModel {
     country: string;
@@ -49,6 +49,9 @@ export class AddCertificateDialogComponent {
         required(schema.commonName, { message: 'Common Name is required' });
         required(schema.organization, { message: 'Organization is required' });
         required(schema.organizationalUnit, { message: 'Organizational Unit is required' });
+        required(schema.country, { message: 'Country is required' });
+        required(schema.state, { message: 'State is required' });
+        required(schema.locality, { message: 'Locality is required' });
         min(schema.days, 2, { message: 'Minimum value is 2' });
         max(schema.days, 1825, { message: 'Maximum value is 1825' });
     })
@@ -72,7 +75,8 @@ export class AddCertificateDialogComponent {
 
             const _ = this.cert$.add(body).pipe(
                 map(() => undefined),
-                catchError(err => of({ kind: 'serverError', message: "Errore nella creazione del certificato" }))
+                catchError(err => of({ kind: 'serverError', message: err })),
+                tap(_ => console.log(_))
             );
 
             return await lastValueFrom(_);
