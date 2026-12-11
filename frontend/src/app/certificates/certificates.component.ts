@@ -1,24 +1,27 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
-import { AddCertificateDialogComponent } from '../certificates/add-certificate-dialog/add-certificate-dialog.component';
-import { CertificatesService } from '../core';
+import { Component, inject } from "@angular/core";
+import { MatDialog } from "@angular/material/dialog";
+import { RouterLink, RouterOutlet } from "@angular/router";
+import { AddCertificateDialogComponent } from "../certificates/add-certificate-dialog/add-certificate-dialog.component";
+import { CertificatesService } from "../core";
 
 @Component({
-    selector: 'ca-certificates',
-    imports: [RouterLink, RouterOutlet],
-    templateUrl: './certificates.component.html',
-    styles: ``
+	selector: "ca-certificates",
+	imports: [RouterLink, RouterOutlet],
+	templateUrl: "./certificates.component.html",
+	styles: ``,
 })
 export class CertificatesComponent {
-    private dialog = inject(MatDialog);
-    certs$ = inject(CertificatesService);
+	private dialog = inject(MatDialog);
+	certs$ = inject(CertificatesService);
 
-    addCertificate(){
-        this.dialog.open(AddCertificateDialogComponent, { hasBackdrop: false, minWidth: "50vw" })
-    }
+	addCertificate() {
+		this.dialog.open(AddCertificateDialogComponent, {
+			hasBackdrop: false,
+			minWidth: "50vw",
+		});
+	}
 
-    reload() {
-        this.certs$.resource.reload();
-    }
+	reload() {
+		this.certs$.resource.reload();
+	}
 }

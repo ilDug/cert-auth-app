@@ -1,4 +1,4 @@
-@use "../core/mixins" as *;
+@use '../core/mixins' as *;
 
 $header-bg: var(--c-bg);
 $header-h: 3rem;
@@ -78,12 +78,11 @@ header {
     }
     ///////////////////////////////
 
-
     #bar nav {
         font-size: $nav-fs;
         padding: 0 1rem;
         color: var(--c-body);
-        
+
         // MOBILE SIZE #######
         @include media-down(md) {
             display: block;
@@ -94,7 +93,7 @@ header {
             background: $nav-bg-sm;
             transition: bottom 0.5s ease;
             z-index: 99;
-            
+
             ///////////////////////////////
 
             // OPENED
@@ -110,7 +109,6 @@ header {
         // desktop SIZE #######
         @include media-up(md) {
             flex: 1 0 auto;
-            
 
             & + #nav-overlay {
                 display: none;
@@ -132,8 +130,6 @@ header {
     }
     ////////////////////////////////
 
-
-
     // CLOSE BUTTON
     #bar nav .nav-close {
         @include buttonClose;
@@ -149,14 +145,13 @@ header {
     }
     ////////////////////////////////
 
-
     /** ACTIONS ************************************************/
     #bar #bar-actions {
         height: 100%;
         margin: 0 0 0 1rem;
         display: flex;
         flex-wrap: nowrap;
-        margin-left:auto;
+        margin-left: auto;
 
         .bar-btn {
             height: 100%;

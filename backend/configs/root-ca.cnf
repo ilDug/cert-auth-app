@@ -12,7 +12,7 @@ crlnumber          = $$dir/crlnumber
 certificate        = $$dir/certs/root.crt
 private_key        = $$dir/private/root.key
 default_md         = sha256
-default_days       = 3650
+default_days       = 1095
 default_crl_days   = 30
 policy             = policy_strict
 email_in_dn        = no
@@ -23,10 +23,10 @@ unique_subject      = no
 copy_extensions     = none
 
 [ policy_strict ]
-countryName             = match
+countryName             = supplied
 stateOrProvinceName     = optional
 localityName            = optional
-organizationName        = match
+organizationName        = supplied
 organizationalUnitName  = optional
 commonName              = supplied
 emailAddress            = optional

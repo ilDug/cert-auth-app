@@ -1,58 +1,68 @@
-
-import { Component, computed, inject, signal } from '@angular/core';
-import { CertificatesService, FileDropDirective, KeysService, PKIService } from '../../core';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
-import { NgxToastService } from '@ildug/ngx-toast';
+import { Component, computed, inject, signal } from "@angular/core";
+import { ReactiveFormsModule } from "@angular/forms";
+import { FormField, form, required, submit } from "@angular/forms/signals";
+import { MatProgressBarModule } from "@angular/material/progress-bar";
+import { NgxToastService } from "@ildug/ngx-toast";
+import { catchError, lastValueFrom, map, of } from "rxjs";
+import { FileDropDirective, PKIService } from "../../core";
 
 @Component({
-    selector: 'ca-import-root',
-    imports: [MatProgressBarModule, ReactiveFormsModule, FileDropDirective],
-    templateUrl: './import-root.component.html',
-    styles: ``
+	selector: "ca-import-root",
+	imports: [
+		MatProgressBarModule,
+		ReactiveFormsModule,
+		FileDropDirective,
+		FormField,
+	],
+	templateUrl: "./import-root.component.html",
+	styles: ``,
 })
 export class ImportRootComponent {
-    private pki$ = inject(PKIService);
-    private cert$ = inject(CertificatesService);
-    private key$ = inject(KeysService);
+	pki$ = inject(PKIService);
+	toast = inject(NgxToastService);
 
-    toast = inject(NgxToastService);
+	model = signal<{ passphrase: string }>({ passphrase: null });
+	form = form(this.model, (root) =>
+		required(root.passphrase, { message: "Passphrase is required" }),
+	);
 
-    // form control for passphrase
-    passphraseCtrl = new FormControl(null, Validators.required);
+	// certificate and private key signals to get the values from the file drop directive
+	cert = signal<string>(null);
+	key = signal<string>(null);
 
-    // passpharse signal to get the value from the form control
-    passphrase = toSignal(
-        this.passphraseCtrl
-            .valueChanges
-            .pipe(map(v => v.trim()))
-        , { initialValue: null }
-    );
+	// invalid signal to check if all values are valid
+	invalid = computed(() => {
+		return this.form.passphrase().invalid() || !this.cert() || !this.key();
+	});
 
-    // certificate and private key signals to get the values from the file drop directive
-    certificate = signal<string>(null);
-    privateKey = signal<string>(null);
+	// send the certificate and private key to the server
+	async importRoot() {
+		const success = await submit(this.form, async (fields) => {
+			if (this.invalid())
+				return {
+					kind: "compilationError",
+					message: "Invalid form or missing files",
+				};
 
-    // invalid signal to check if all values are valid
-    invalid = computed(() => {
-        console.log(this.passphrase());
-        return this.passphraseCtrl.invalid || !this.certificate() || !this.privateKey();
-    })
+			if (fields.passphrase().invalid())
+				return {
+					kind: "compilationError",
+					message: "please fill the passphrase",
+				};
 
-    // send the certificate and private key to the server 
-    importRoot() {
-        if (this.invalid()) return;
+			const _ = this.pki$
+				.uploadRoot(this.cert(), this.key(), fields.passphrase().value())
+				.pipe(
+					map((_res) => undefined),
+					catchError((err) =>
+						of({ kind: "serverError", message: `Server error: ${err}` }),
+					),
+				);
+			return await lastValueFrom(_);
+		});
 
-        this.pki$.uploadRoot(this.certificate(), this.privateKey(), this.passphrase())
-            .subscribe({
-                next: () => {
-                    this.cert$.resource.reload();
-                    this.key$.resource.reload();
-                    this.toast.info('Root certificate imported successfully', 5000);
-                },
-                error: err => this.toast.error(err, 5000)
-            })
-    }
+		if (success) {
+			this.toast.info("Root certificate imported successfully", 5000);
+		}
+	}
 }

@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class RootPackage(BaseModel):
@@ -17,3 +17,10 @@ class RootPackage(BaseModel):
             alias="passphrase",
         ),
     ]
+
+    @model_validator(mode="after")
+    def remove_new_lines(self):
+        self.crt = self.crt.replace("\r", "")
+        self.key = self.key.replace("\r", "")
+        self.pph = self.pph.replace("\r", "")
+        return self

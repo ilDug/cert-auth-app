@@ -1,41 +1,42 @@
-%flex{
+%flex {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
 }
 
-.flex{
+.flex {
     @extend %flex;
 }
 
 .flex-col {
     @extend %flex;
-    flex-direction: column
+    flex-direction: column;
 }
 
-.f-center, .d-center{
+.f-center,
+.d-center {
     @extend %flex;
     justify-content: center;
     align-items: center;
 }
 
-.justify-center{
+.justify-center {
     justify-content: center !important;
 }
 
-.justify-around{
+.justify-around {
     justify-content: space-around !important;
 }
 
-.justify-start{
+.justify-start {
     justify-content: flex-start !important;
 }
 
-.justify-end{
+.justify-end {
     justify-content: flex-end !important;
 }
 
-.justify-between{
+.justify-between {
     justify-content: space-between !important;
 }
 
@@ -51,7 +52,6 @@
     align-items: center !important;
 }
 
-
-.grow{
+.grow {
     flex-grow: 1;
 }

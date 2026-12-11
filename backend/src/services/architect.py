@@ -19,13 +19,13 @@ class Architect:
         self.paths = paths
 
     def root_config(self, values: CertificateInputModel) -> Path:
+        """Genera la configurazione della CA root e ne restituisce il percorso."""
 
         model = RootCertificateInputModel(
             **values.model_dump(by_alias=True),
             rootCaDir=str(self.paths.ROOT_CA),
         )
 
-        """Genera la configurazione della CA root e ne restituisce il percorso."""
         if not self.paths.CONFIG_ROOT_TEMPLATE.exists():
             raise FileNotFoundError(
                 f"Template di configurazione root non trovato: {self.paths.CONFIG_ROOT_TEMPLATE}"

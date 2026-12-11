@@ -18,9 +18,8 @@ Please note that you may need to configure and import the package according to i
 
 ## Add the module to Component
 
-This module can be used in standalone Angular components. 
+This module can be used in standalone Angular components.
 It provides the necessary functionality and dependencies for the component to work independently.
-
 
 Usage:
 
@@ -44,8 +43,8 @@ import { NgxUploadModule, NgxUploadOptions, NgxUploadService } from '@ildug/ngx-
   ]
   ...
 })
-export class MyComponent { 
-    ... 
+export class MyComponent {
+    ...
 
     uploadOptions: UploadOptions = new UploadOptions({
         validExtensions: ["zip"],
@@ -53,7 +52,7 @@ export class MyComponent {
         maxFilesNum: 2
     })
 
-    ... 
+    ...
 }
 ```
 
@@ -82,16 +81,16 @@ When you drag a file over the area, the class `.drag-hover` and the attribute `h
 ```css
 .drop-area[hover],
 .drop-area.drag-hover {
-    background: var(--my-hover-bg-color);
+	background: var(--my-hover-bg-color);
 }
 ```
 
--   `UploadArea` [*directive*]: set the element as drop area where to load the files.
--   `[uploadOptions]` [*@Input, optional*]: Some options can be passed to check the behaviour of uploader.
-    -   `validExtensions` [*string array*]: the allowed extensione. default: _["jpg", "jpeg", "png", "tiff", 'pdf']_
-    -   `maxFileSize` [*number*]: the max size of each file in bytes.
-    -   `maxFilesNum` [*number, default=1*]: How many file to upload.
--   `(error)` [*@Output, optional*]: Emits the error message when the file does not respect the rules defined in **[uploadOptions]**.
+- `UploadArea` [_directive_]: set the element as drop area where to load the files.
+- `[uploadOptions]` [_@Input, optional_]: Some options can be passed to check the behaviour of uploader.
+  - `validExtensions` [_string array_]: the allowed extensione. default: _["jpg", "jpeg", "png", "tiff", 'pdf']_
+  - `maxFileSize` [_number_]: the max size of each file in bytes.
+  - `maxFilesNum` [_number, default=1_]: How many file to upload.
+- `(error)` [_@Output, optional_]: Emits the error message when the file does not respect the rules defined in **[uploadOptions]**.
 
 ## NgxUploadList
 
@@ -103,25 +102,25 @@ Add the directive `UploadArea` into html template.
 </div>
 ```
 
--   `UploadList` [*directive*]: set the directive to element. define also the template variable #myList.
--   `endpoint` [*@Input*]: set the directive to element. define also the template variable #myList.
--   `clear()` [*method*]: clear the list of items.
--   `items` [*property, Signal\<item[]>*]: the list of items to iterate.
--   `length` [*property, Signal\<number>*]: number of items in the list.
--   `empty` [*property, Signal\<boolean>*]: true if the list is empty.
+- `UploadList` [_directive_]: set the directive to element. define also the template variable #myList.
+- `endpoint` [_@Input_]: set the directive to element. define also the template variable #myList.
+- `clear()` [_method_]: clear the list of items.
+- `items` [_property, Signal\<item[]>_]: the list of items to iterate.
+- `length` [_property, Signal\<number>_]: number of items in the list.
+- `empty` [_property, Signal\<boolean>_]: true if the list is empty.
 
 ### UploadItem properties
 
--  `filename` [*Signal\<string>*] : the  original file name
--  `size` [*Signal\<number>*]: the file size in kB
--  `src` [*Signal\<base64 string>*]: a base64 string to be used if image thumbnail
--  `progress` [*Signal\<number>*]: the percentage of loading 
--  `text` [*Signal\<string>*]: the content of file as text (binary file throws error)
--  `error` [*Signal\<string>*]: the error message returned from server
--  `status` [*Signal\<"PENDING" | "SUCCESS" | "FAIL">*] : the loading status 
--  `pending` [*Signal\<boolean>*] : boolean that refers to status property
--  `completed` [*Signal\<boolean>*]  : boolean that refers to status property
--  `failed` [*Signal\<boolean>*]  : boolean that refers to status property
+- `filename` [_Signal\<string>_] : the original file name
+- `size` [_Signal\<number>_]: the file size in kB
+- `src` [_Signal\<base64 string>_]: a base64 string to be used if image thumbnail
+- `progress` [_Signal\<number>_]: the percentage of loading
+- `text` [_Signal\<string>_]: the content of file as text (binary file throws error)
+- `error` [_Signal\<string>_]: the error message returned from server
+- `status` [_Signal\<"PENDING" | "SUCCESS" | "FAIL">_] : the loading status
+- `pending` [_Signal\<boolean>_] : boolean that refers to status property
+- `completed` [_Signal\<boolean>_] : boolean that refers to status property
+- `failed` [_Signal\<boolean>_] : boolean that refers to status property
 
 ```html
 <div class="grid-1 g-3 pos-relative mb-3 bg-gray p-3 br-6">
@@ -132,11 +131,11 @@ Add the directive `UploadArea` into html template.
 
     <div class="flex g-3">
         @switch (item.status()) { @case("SUCCESS") {
-            <i class="fa-lg fa-regular fa-check t-goal"></i>
+        <i class="fa-lg fa-regular fa-check t-goal"></i>
         } @case("PENDING") {
-            <i class="fa-lg fa-regular fa-sync t-charm fa-spin"></i>
+        <i class="fa-lg fa-regular fa-sync t-charm fa-spin"></i>
         } @case("FAIL") {
-            <i class="fa-lg fa-regular fa-exclamation-triangle t-warn"></i>
+        <i class="fa-lg fa-regular fa-exclamation-triangle t-warn"></i>
         } }
         <mat-progress-bar mode="determinate" [value]="item.progress()"></mat-progress-bar>
     </div>
@@ -169,9 +168,9 @@ This directive clear the entire list of item.
 
 ```html
 @if(!list.empty()){
-    <button class="btn btn-error mr-3" uploadClear>
-        <i class="fa-sharp fa-solid fa-circle-xmark me-2"></i>Clear
-    </button>
+<button class="btn btn-error mr-3" uploadClear>
+    <i class="fa-sharp fa-solid fa-circle-xmark me-2"></i>Clear
+</button>
 }
 ```
 
@@ -199,7 +198,7 @@ Once the upload is completed, the result is emitted by the `complete` output.
 
 There are some options to control the behavior of the upload process:
 
--  `removeAfterDelay` [*@Input*] : Number of milliseconds of delay that the service waits before removing each completed item. If it is `null`, the items won't be removed.
--  `waitAtTheEnd` [*@Input*] : You can choose the method to trigger the upload. All items are uploaded concurrently, but
-    - if `true`, the service emits the result after all requests are completed. This uses the **forkJoin** method.
-    - if `false` [default], the service emits the result as soon as a single item is completed. This uses the **merge** method.
+- `removeAfterDelay` [_@Input_] : Number of milliseconds of delay that the service waits before removing each completed item. If it is `null`, the items won't be removed.
+- `waitAtTheEnd` [_@Input_] : You can choose the method to trigger the upload. All items are uploaded concurrently, but
+  - if `true`, the service emits the result after all requests are completed. This uses the **forkJoin** method.
+  - if `false` [default], the service emits the result as soon as a single item is completed. This uses the **merge** method.

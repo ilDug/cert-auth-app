@@ -139,7 +139,7 @@ PUBLICKEY_FROM_CRT_SHOW = "openssl x509 -in {crtpath} -pubkey -noout"
 # -key <cakeypath>                | Usa la chiave privata esistente indicata.
 # -out <cacrtpath>                | Scrive il certificato nel file indicato.
 # Genera un certificato CA root autofirmato usando una chiave privata esistente.
-ROOT_CRT_GEN = "openssl req -config {configpath} -new -x509 -sha256 -batch -extensions v3_root_ca -passin file:{passphrasepath} -key {cakeypath} -out {cacrtpath}"
+ROOT_CRT_GEN = "openssl req -config {configpath} -new -x509 -sha256 -batch -extensions v3_root_ca -days {days} -passin file:{passphrasepath} -key {cakeypath} -out {cacrtpath}"
 
 # Opzione                         | Significato
 # openssl ca                      | Firma una richiesta tramite una CA.

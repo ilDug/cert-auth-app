@@ -1,5 +1,5 @@
-@use "mixins" as *;
-@use "breakpoints" as b;
+@use 'mixins' as *;
+@use 'breakpoints' as b;
 
 @mixin containerized-grid($cols) {
     display: grid;
