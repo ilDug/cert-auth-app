@@ -1,15 +1,12 @@
 import datetime
 import subprocess
 from functools import lru_cache
-
 import aiofiles
 from cryptography import x509
 from fastapi import Request
 from icecream import ic
-
 from core.paths import PkiPaths
-from models import pki_exceptions
-
+from models import pki_exceptions, CertificateInputModel, RootCertificateInputModel
 
 def clear_inspector_cache():
     """Svuota la cache dei risultati della verifica della PKI."""
@@ -20,6 +17,8 @@ exclusions = [
     [
         # esclude tutti gli endpoints relativi alla root CA
         ("/api/pki/root", "POST"),
+        # esclude tutti gli endpoints relativi all'importazione della root CA
+        ("/api/pki/root/import", "POST"),
         # esclude tutti gli endpoints relativi all'importazione della PKI
         ("/api/pki/import", "POST"),
         # esclude tutti gli endpoints relativi al reset della PKI
@@ -157,3 +156,34 @@ async def ca_details(paths: PkiPaths) -> dict:
         }
     except Exception as exc:
         raise pki_exceptions.PKIIntermediateCrtNotVerifiedException() from exc
+
+
+async def root_ca_input_model(paths: PkiPaths) -> CertificateInputModel:
+    """Create a CertificateInputModel from the root existing CA certificate."""
+    try:
+        async with aiofiles.open(paths.ROOT_CRT, "rb") as f:
+            root_data = await f.read()
+            root_cert = x509.load_pem_x509_certificate(root_data)
+        return CertificateInputModel(
+            country=root_cert.subject.get_attributes_for_oid(x509.NameOID.COUNTRY_NAME)[
+                0
+            ].value,
+            state=root_cert.subject.get_attributes_for_oid(
+                x509.NameOID.STATE_OR_PROVINCE_NAME
+            )[0].value,
+            locality=root_cert.subject.get_attributes_for_oid(
+                x509.NameOID.LOCALITY_NAME
+            )[0].value,
+            organization=root_cert.subject.get_attributes_for_oid(
+                x509.NameOID.ORGANIZATION_NAME
+            )[0].value,
+            organizationalUnit=root_cert.subject.get_attributes_for_oid(
+                x509.NameOID.ORGANIZATIONAL_UNIT_NAME
+            )[0].value,
+            commonName=root_cert.subject.get_attributes_for_oid(
+                x509.NameOID.COMMON_NAME
+            )[0].value,
+        )
+    except Exception as exc:
+        ic("Error creating CertificateInputModel from root CA certificate", exc)
+        raise pki_exceptions.PKIRootImportException()

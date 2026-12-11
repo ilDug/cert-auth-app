@@ -16,8 +16,6 @@ import { delay, lastValueFrom, switchMap, tap } from 'rxjs';
 export class SettingsComponent {
     toast = inject(NgxToastService)
     pki$ = inject(PKIService);
-    cert$ = inject(CertificatesService);
-    key$ = inject(KeysService);
 
     downloadPKI() {
         this.pki$.exportPki().subscribe(filename => this.toast.info(`PKI esportata con successo ${filename}`, 3000))

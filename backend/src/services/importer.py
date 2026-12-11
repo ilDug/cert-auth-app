@@ -5,6 +5,7 @@ from pathlib import Path
 
 import aiofiles
 from fastapi import UploadFile
+from icecream import ic
 
 from core.paths import PkiPaths
 from models import PKIImportingException, PKIRootImportException
@@ -21,6 +22,7 @@ class Importer(Scaffolder):
         """Import a root certificate along with its key and passphrase."""
         self.cleanup()
         self.setup()
+        self.db_files()
         try:
             async with aiofiles.open(self.paths.ROOT_CRT, "w") as f:
                 await f.write(crt)
@@ -36,6 +38,7 @@ class Importer(Scaffolder):
             raise PKIRootImportException()
 
         try:
+            ic("Verifying root certificate with provided key and passphrase")
             loop = asyncio.get_event_loop()
             cert_public_key = await loop.run_in_executor(
                 None,
@@ -69,6 +72,7 @@ class Importer(Scaffolder):
                 ),
             )
             if cert_public_key.stdout != key_public_key.stdout:
+                ic("Root certificate and private key do not match")
                 raise ValueError("Root certificate and private key do not match")
         except Exception:
             raise PKIRootImportException(

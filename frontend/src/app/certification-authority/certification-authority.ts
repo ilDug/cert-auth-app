@@ -10,7 +10,7 @@ import { PKIService } from '@app/core';
 import { NgxToastService } from '@ildug/ngx-toast';
 
 @Component({
-    imports: [RouterLink, CdkCopyToClipboard, MatTooltip, PemDownloadDirective, DatePipe],
+    imports: [RouterLink, CdkCopyToClipboard, MatTooltip, DatePipe],
     selector: 'ca-certification-authority',
     styles: ``,
     templateUrl: './certification-authority.html',

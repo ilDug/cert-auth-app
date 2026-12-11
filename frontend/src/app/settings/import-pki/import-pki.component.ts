@@ -1,6 +1,6 @@
 
 import { Component, inject, signal } from '@angular/core';
-import { CertificatesService, KeysService, UploadModule, UploadOptions, UploadService } from '../../core';
+import { UploadModule, UploadOptions, UploadService } from '@app/core';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { NgxToastService } from '@ildug/ngx-toast';
 
@@ -13,8 +13,6 @@ import { NgxToastService } from '@ildug/ngx-toast';
 })
 export class ImportPkiComponent {
     private toast = inject(NgxToastService);
-    private certs$ = inject(CertificatesService);
-    private key$ = inject(KeysService);
 
     uploadOptions: UploadOptions = new UploadOptions({
         validExtensions: ["zip"],
@@ -36,7 +34,5 @@ export class ImportPkiComponent {
     onComplete(e) {
         console.log('Upload complete', e);
         this.toast.info('Upload complete', 5000);
-        this.certs$.resource.reload();
-        this.key$.resource.reload();
     }
 }

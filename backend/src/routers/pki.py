@@ -2,6 +2,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, UploadFile, Reque
 from fastapi.responses import FileResponse, PlainTextResponse
 from icecream import ic
 
+from core import paths
 from core.paths import AppPaths
 from core.utils import cleanup_tmp_file
 from models import CertificateInputModel, RootPackage, PkiDetails
@@ -10,7 +11,7 @@ from services.builder import IntermediateCABuilder, RootCABuilder
 from services.importer import Importer
 from services.pki import Pki
 from services.scaffolder import Scaffolder
-from services.inspector import scan_pki, clear_inspector_cache
+from services.inspector import scan_pki, clear_inspector_cache, root_ca_input_model
 
 router = APIRouter()
 
@@ -40,6 +41,10 @@ def download_root_ca(
 async def import_root_ca(input: RootPackage, paths: AppPaths) -> bool:
     importer = Importer(paths)
     await importer.import_root(**input.model_dump(by_alias=True))
+    root_model = await root_ca_input_model(paths)
+    ic("creating root configuration")
+    root_config = Architect(paths).root_config(root_model)
+    ic("configurazione root create", root_config.exists())
     clear_inspector_cache()
     return True
 

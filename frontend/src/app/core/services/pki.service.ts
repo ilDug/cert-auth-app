@@ -56,6 +56,8 @@ export class PKIService {
 
     public uploadRoot(crt: string, key: string, passphrase: string): Observable<boolean> {
         const body = { crt, key, passphrase }
+        console.log(body)
+        // return of(true); 
         return this.http.post<boolean>(`/api/pki/root/import`, body)
     }
 

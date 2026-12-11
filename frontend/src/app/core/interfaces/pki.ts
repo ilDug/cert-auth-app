@@ -5,3 +5,10 @@ export interface PkiDetails {
     rootExp: string;
     info?: string;
 }
+
+
+export interface RootPackage {
+    crt: string;
+    key: string;
+    passphrase: string;
+}
