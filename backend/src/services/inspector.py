@@ -33,7 +33,7 @@ exclusions = [
 
 
 @lru_cache
-def scan_pki(paths: PkiPaths, request: Request):
+def scan_pki(paths: PkiPaths, request: Request) -> None:
     ic("INSPECTOR: Scanning PKI")
 
     """Verifica struttura, scadenze e catena di fiducia delle CA root e intermedia."""

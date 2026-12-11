@@ -60,4 +60,9 @@ export class PKIService {
     }
 
 
+    public scan(): Observable<boolean> {
+        return this.http.get<boolean>(`/api/pki/scan`)
+    }
+
+
 }

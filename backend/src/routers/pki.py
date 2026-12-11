@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, HTTPException, UploadFile, Request
 from fastapi.responses import FileResponse, PlainTextResponse
 from icecream import ic
 
@@ -10,8 +10,16 @@ from services.builder import IntermediateCABuilder, RootCABuilder
 from services.importer import Importer
 from services.pki import Pki
 from services.scaffolder import Scaffolder
+from services.inspector import scan_pki, clear_inspector_cache
 
 router = APIRouter()
+
+
+@router.get("/pki/scan")
+def scan(paths: AppPaths, request: Request) -> bool:
+    clear_inspector_cache()
+    scan_pki(paths, request)
+    return True
 
 
 @router.get("/pki/root/download", response_class=FileResponse)
