@@ -47,9 +47,9 @@
             @if (item.completed()) {
                 <span class="t-main">{{ 'Caricamento completato' }}</span>
             }
-            <span class="pos-absolute" style="right: 1rem; top: 1rem" [uploadRemoveItem]="item">
-                <i class="fa-solid fa-circle-xmark t-error"></i>
-            </span>
+            <button type="button" class="pos-absolute" style="right: 1rem; top: 1rem" [uploadRemoveItem]="item" [attr.aria-label]="'Rimuovi ' + item.filename()">
+                <i class="fa-solid fa-circle-xmark t-error" aria-hidden="true"></i>
+            </button>
         </div>
     }
 </div>
