@@ -4,7 +4,6 @@ import type { UploadItem } from "./upload-item";
 
 @Directive({
 	selector: "[uploadRemoveItem]",
-	standalone: true,
 	host: {
 		"(click)": "removeFileFromList()",
 		"[style.cursor]": '"pointer"',
@@ -16,8 +15,6 @@ export class UploadRemoveDirective {
 	item = input.required<UploadItem>({ alias: "uploadRemoveItem" });
 
 	removeFileFromList() {
-		console.log("Removing file from list", this.item());
-
 		this.#upload.removeFileFromList(this.item());
 		return false;
 	}

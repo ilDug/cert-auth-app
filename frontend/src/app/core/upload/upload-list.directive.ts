@@ -1,29 +1,31 @@
-import { computed, Directive, inject, input } from "@angular/core";
+import { computed, Directive, effect, inject, input, Signal } from "@angular/core";
 import { UploadService } from "./upload.service";
+import type { UploadItem } from "./upload-item";
 
 @Directive({
-	selector: "[UploadList]",
-	exportAs: "UploadList",
-	standalone: true,
+    selector: "[UploadList]",
+    exportAs: "UploadList",
 })
 export class UploadListDirective {
-	// UploadService instance
-	#upload$ = inject(UploadService);
+    // UploadService instance
+    #upload$ = inject(UploadService);
 
-	// SIGNAL<UploadItem[]>([]) from UploadService
-	items = this.#upload$.items;
+    // SIGNAL<UploadItem[]>([]) from UploadService
+    items: Signal<UploadItem[]> = this.#upload$.items;
 
-	// the number of items in the list
-	length = computed(() => this.items().length);
+    // the number of items in the list
+    length: Signal<number> = computed(() => this.items().length);
 
-	// true if the list is empty
-	empty = computed(() => this.length() === 0);
+    // true if the list is empty
+    empty: Signal<boolean> = computed(() => this.length() === 0);
 
-	// the server endpoint for the upload
-	endpoint = input.required<string>();
+    // the server endpoint for the upload
+    endpoint = input.required<string>();
 
-	// add an item to the list of uploads in the UploadService
-	clear() {
-		this.#upload$.clearItemList();
-	}
+    #endpointEffect = effect(() => this.#upload$.endpoint.set(this.endpoint()));
+
+    // add an item to the list of uploads in the UploadService
+    clear() {
+        this.#upload$.clearItemList();
+    }
 }

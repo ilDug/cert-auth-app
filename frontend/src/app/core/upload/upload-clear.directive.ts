@@ -3,7 +3,6 @@ import { UploadService } from "./upload.service";
 
 @Directive({
 	selector: "[uploadClear]",
-	standalone: true,
 	host: {
 		"(click)": "clearItemList()",
 		"[style.cursor]": '"pointer"',
