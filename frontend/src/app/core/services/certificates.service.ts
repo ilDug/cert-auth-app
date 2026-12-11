@@ -30,16 +30,12 @@ export class CertificatesService {
 	/** method to INSERT object to server */
 	add(model: LeafCertificateInputModel): Observable<boolean> {
 		this.PENDING.set(true);
-		return this.http
-			.post<boolean>(`/api/server/certificates`, model)
-			.pipe(finalize(() => this.resource.reload()));
+		return this.http.post<boolean>(`/api/server/certificates`, model).pipe(finalize(() => this.resource.reload()));
 	}
 
 	/** method to DELETE object from server */
 	remove(commonName: string): Observable<boolean> {
 		this.PENDING.set(true);
-		return this.http
-			.delete<boolean>(`/api/server/certificates/${commonName}`)
-			.pipe(finalize(() => this.resource.reload()));
+		return this.http.delete<boolean>(`/api/server/certificates/${commonName}`).pipe(finalize(() => this.resource.reload()));
 	}
 }

@@ -9,13 +9,7 @@ import { ImportRootComponent } from "./import-root/import-root.component";
 
 @Component({
 	selector: "ca-settings",
-	imports: [
-		RouterModule,
-		ImportPkiComponent,
-		ImportRootComponent,
-		NgxToastModule,
-		NgxConfirmDirective,
-	],
+	imports: [RouterModule, ImportPkiComponent, ImportRootComponent, NgxToastModule, NgxConfirmDirective],
 	templateUrl: "./settings.component.html",
 	styles: ``,
 })
@@ -24,11 +18,7 @@ export class SettingsComponent {
 	pki$ = inject(PKIService);
 
 	downloadPKI() {
-		this.pki$
-			.exportPki()
-			.subscribe((filename) =>
-				this.toast.info(`PKI esportata con successo ${filename}`, 3000),
-			);
+		this.pki$.exportPki().subscribe((filename) => this.toast.info(`PKI esportata con successo ${filename}`, 3000));
 	}
 
 	resetPKI() {

@@ -9,13 +9,7 @@ import { PemDownloadDirective } from "../../core/pem-download.directive";
 
 @Component({
 	selector: "ca-keys-display",
-	imports: [
-		CommonModule,
-		CdkCopyToClipboard,
-		MatTooltip,
-		PemDownloadDirective,
-		RouterLink,
-	],
+	imports: [CommonModule, CdkCopyToClipboard, MatTooltip, PemDownloadDirective, RouterLink],
 	templateUrl: "./keys-display.component.html",
 	styles: ``,
 })
@@ -28,12 +22,9 @@ export class KeysDisplayComponent {
 		expDate: new Date(data.expDate),
 	});
 
-	certResource = httpResource<Certificate>(
-		() => `/api/server/certificates/${this.subject()}`,
-		{
-			parse: this.#parser,
-		},
-	);
+	certResource = httpResource<Certificate>(() => `/api/server/certificates/${this.subject()}`, {
+		parse: this.#parser,
+	});
 
 	cert = this.certResource.value;
 

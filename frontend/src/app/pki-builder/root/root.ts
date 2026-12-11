@@ -1,12 +1,6 @@
 import { HttpClient, type HttpErrorResponse } from "@angular/common/http";
 import { Component, inject, signal } from "@angular/core";
-import {
-	FormField,
-	form,
-	required,
-	schema,
-	submit,
-} from "@angular/forms/signals";
+import { FormField, form, required, schema, submit } from "@angular/forms/signals";
 import { Router } from "@angular/router";
 import type { CertificateInputModel } from "@app/core/interfaces";
 import { NgxToastService } from "@ildug/ngx-toast";
@@ -43,16 +37,14 @@ export class RootBuilder {
 		event.preventDefault();
 
 		const success = await submit(this.form, async (field) => {
-			const creation$ = this.http
-				.post<boolean>("/api/pki/root", field().value())
-				.pipe(
-					tap((_) => console.log("Creating root certificate:", _)),
-					map((_) => null),
-					catchError((err: HttpErrorResponse) => {
-						console.error("Error creating root certificate:", err);
-						return of({ kind: "serverError", message: err.error.error });
-					}),
-				);
+			const creation$ = this.http.post<boolean>("/api/pki/root", field().value()).pipe(
+				tap((_) => console.log("Creating root certificate:", _)),
+				map((_) => null),
+				catchError((err: HttpErrorResponse) => {
+					console.error("Error creating root certificate:", err);
+					return of({ kind: "serverError", message: err.error.error });
+				}),
+			);
 			return await lastValueFrom(creation$);
 		});
 

@@ -1,13 +1,6 @@
 import { Component, inject, signal } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
-import {
-	FormField,
-	form,
-	max,
-	min,
-	required,
-	submit,
-} from "@angular/forms/signals";
+import { FormField, form, max, min, required, submit } from "@angular/forms/signals";
 import { MatCheckboxModule } from "@angular/material/checkbox";
 import { MatDialogModule, MatDialogRef } from "@angular/material/dialog";
 import type { LeafCertificateInputModel } from "@app/core/interfaces";
@@ -30,13 +23,7 @@ interface formModel {
 
 @Component({
 	selector: "ca-add-certificate-dialog",
-	imports: [
-		MatDialogModule,
-		ReactiveFormsModule,
-		NgxErrorsModule,
-		MatCheckboxModule,
-		FormField,
-	],
+	imports: [MatDialogModule, ReactiveFormsModule, NgxErrorsModule, MatCheckboxModule, FormField],
 	templateUrl: "./add-certificate-dialog.component.html",
 	styles: ``,
 })
@@ -74,8 +61,7 @@ export class AddCertificateDialogComponent {
 		event.preventDefault();
 
 		const success = await submit(this.form, async (field) => {
-			if (field().invalid())
-				return { kind: "validationError", message: "Form is invalid" };
+			if (field().invalid()) return { kind: "validationError", message: "Form is invalid" };
 
 			const value = field().value();
 			const names = value.altNames

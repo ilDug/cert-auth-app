@@ -29,11 +29,7 @@ export class UploadStartDirective {
 	}
 
 	startUpload() {
-		if (
-			this.#running ||
-			!this.#upload.items().some((item) => !item.completed() && !item.pending())
-		)
-			return;
+		if (this.#running || !this.#upload.items().some((item) => !item.completed() && !item.pending())) return;
 		this.#running = true;
 		let receivedResponse = false;
 		this.#upload
@@ -55,9 +51,7 @@ export class UploadStartDirective {
 					this.complete.emit();
 					const delay = this.removeAfterDelay();
 					if (delay === null) return;
-					const completed = this.#upload
-						.items()
-						.filter((item) => item.completed());
+					const completed = this.#upload.items().filter((item) => item.completed());
 					const timer = setTimeout(() => {
 						this.#timers.delete(timer);
 						for (const item of completed) this.#upload.removeFileFromList(item);

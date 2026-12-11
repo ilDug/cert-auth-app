@@ -10,9 +10,9 @@ import { Component } from "@angular/core";
 import { UploadModule, UploadOptions, UploadService } from "@app/core";
 
 @Component({
-  imports: [UploadModule],
-  providers: [UploadService],
-  template: `
+	imports: [UploadModule],
+	providers: [UploadService],
+	template: `
     <div UploadArea [uploadOptions]="options" (error)="onError($event)">
       Select or drop files
     </div>
@@ -29,15 +29,21 @@ import { UploadModule, UploadOptions, UploadService } from "@app/core";
   `,
 })
 export class ExampleComponent {
-  endpoint = "/api/upload";
-  options = new UploadOptions({
-    validExtensions: ["zip"],
-    maxFileSize: 4000000,
-    maxFilesNum: 2,
-  });
-  onLoad(result: unknown) { console.log(result); }
-  onError(message: string) { console.error(message); }
-  onComplete() { console.log("Upload complete"); }
+	endpoint = "/api/upload";
+	options = new UploadOptions({
+		validExtensions: ["zip"],
+		maxFileSize: 4000000,
+		maxFilesNum: 2,
+	});
+	onLoad(result: unknown) {
+		console.log(result);
+	}
+	onError(message: string) {
+		console.error(message);
+	}
+	onComplete() {
+		console.log("Upload complete");
+	}
 }
 ```
 

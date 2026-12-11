@@ -8,12 +8,7 @@ import { FileDropDirective, PKIService } from "../../core";
 
 @Component({
 	selector: "ca-import-root",
-	imports: [
-		MatProgressBarModule,
-		ReactiveFormsModule,
-		FileDropDirective,
-		FormField,
-	],
+	imports: [MatProgressBarModule, ReactiveFormsModule, FileDropDirective, FormField],
 	templateUrl: "./import-root.component.html",
 	styles: ``,
 })
@@ -22,9 +17,7 @@ export class ImportRootComponent {
 	toast = inject(NgxToastService);
 
 	model = signal<{ passphrase: string }>({ passphrase: null });
-	form = form(this.model, (root) =>
-		required(root.passphrase, { message: "Passphrase is required" }),
-	);
+	form = form(this.model, (root) => required(root.passphrase, { message: "Passphrase is required" }));
 
 	// certificate and private key signals to get the values from the file drop directive
 	cert = signal<string>(null);
@@ -50,14 +43,10 @@ export class ImportRootComponent {
 					message: "please fill the passphrase",
 				};
 
-			const _ = this.pki$
-				.uploadRoot(this.cert(), this.key(), fields.passphrase().value())
-				.pipe(
-					map((_res) => undefined),
-					catchError((err) =>
-						of({ kind: "serverError", message: `Server error: ${err}` }),
-					),
-				);
+			const _ = this.pki$.uploadRoot(this.cert(), this.key(), fields.passphrase().value()).pipe(
+				map((_res) => undefined),
+				catchError((err) => of({ kind: "serverError", message: `Server error: ${err}` })),
+			);
 			return await lastValueFrom(_);
 		});
 

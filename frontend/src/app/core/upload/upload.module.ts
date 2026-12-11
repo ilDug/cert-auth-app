@@ -6,19 +6,7 @@ import { UploadRemoveDirective } from "./upload-remove.directive";
 import { UploadStartDirective } from "./upload-start.directive";
 
 @NgModule({
-	imports: [
-		UploadAreaDirective,
-		UploadListDirective,
-		UploadClearDirective,
-		UploadStartDirective,
-		UploadRemoveDirective,
-	],
-	exports: [
-		UploadAreaDirective,
-		UploadListDirective,
-		UploadClearDirective,
-		UploadStartDirective,
-		UploadRemoveDirective,
-	],
+	imports: [UploadAreaDirective, UploadListDirective, UploadClearDirective, UploadStartDirective, UploadRemoveDirective],
+	exports: [UploadAreaDirective, UploadListDirective, UploadClearDirective, UploadStartDirective, UploadRemoveDirective],
 })
 export class UploadModule {}

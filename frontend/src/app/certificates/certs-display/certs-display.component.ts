@@ -10,14 +10,7 @@ import { NgxConfirmDirective } from "@ildug/ngx-confirm";
 
 @Component({
 	selector: "ca-certs-display",
-	imports: [
-		CommonModule,
-		CdkCopyToClipboard,
-		MatTooltip,
-		PemDownloadDirective,
-		RouterLink,
-		NgxConfirmDirective,
-	],
+	imports: [CommonModule, CdkCopyToClipboard, MatTooltip, PemDownloadDirective, RouterLink, NgxConfirmDirective],
 	templateUrl: "./certs-display.component.html",
 	styles: `
         .description {
@@ -42,12 +35,9 @@ export class CertsDisplayComponent {
 		expDate: new Date(data.expDate),
 	});
 
-	certResource = httpResource<Certificate>(
-		() => `/api/server/certificates/${this.subject()}`,
-		{
-			parse: this.#parser,
-		},
-	);
+	certResource = httpResource<Certificate>(() => `/api/server/certificates/${this.subject()}`, {
+		parse: this.#parser,
+	});
 
 	cert = this.certResource.value;
 
@@ -58,8 +48,6 @@ export class CertsDisplayComponent {
 	// info = this.infoResource.value;
 
 	remove() {
-		this.certs$
-			.remove(this.subject())
-			.subscribe(() => this.router.navigate(["/certificates"]));
+		this.certs$.remove(this.subject()).subscribe(() => this.router.navigate(["/certificates"]));
 	}
 }

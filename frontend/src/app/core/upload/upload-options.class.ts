@@ -1,12 +1,6 @@
 export class UploadOptions {
 	constructor(o: Partial<UploadOptions> = {}) {
-		this.validExtensions = o.validExtensions ?? [
-			"jpg",
-			"jpeg",
-			"png",
-			"tiff",
-			"pdf",
-		];
+		this.validExtensions = o.validExtensions ?? ["jpg", "jpeg", "png", "tiff", "pdf"];
 		this.maxFileSize = o.maxFileSize ?? 3000000;
 		this.prefix = o.prefix ?? "";
 		this.maxFilesNum = o.maxFilesNum ?? 1;

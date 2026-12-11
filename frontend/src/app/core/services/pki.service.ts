@@ -33,9 +33,7 @@ export class PKIService {
 
 	// esporta il PKI e scarica il file
 	public exportPki(): Observable<string> {
-		return this.http
-			.get(`/api/pki/export`, { responseType: "blob", observe: "response" })
-			.pipe(this.extractFilenameForBlob, this.downloadBlob);
+		return this.http.get(`/api/pki/export`, { responseType: "blob", observe: "response" }).pipe(this.extractFilenameForBlob, this.downloadBlob);
 	}
 
 	// scarica il file del root certificate
@@ -53,11 +51,7 @@ export class PKIService {
 		return this.http.delete<boolean>(`/api/pki/reset`);
 	}
 
-	public uploadRoot(
-		crt: string,
-		key: string,
-		passphrase: string,
-	): Observable<boolean> {
+	public uploadRoot(crt: string, key: string, passphrase: string): Observable<boolean> {
 		const body = { crt, key, passphrase };
 		console.log(body);
 		// return of(true);

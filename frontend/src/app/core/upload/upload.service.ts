@@ -1,23 +1,6 @@
-import {
-    HttpClient,
-    HttpErrorResponse,
-    HttpEventType,
-} from "@angular/common/http";
-import { Injectable, inject, type OnDestroy, signal, Service } from "@angular/core";
-import {
-    catchError,
-    defaultIfEmpty,
-    defer,
-    filter,
-    finalize,
-    forkJoin,
-    map,
-    merge,
-    type Observable,
-    takeUntil,
-    tap,
-    throwError
-} from "rxjs";
+import { HttpClient, HttpErrorResponse, HttpEventType } from "@angular/common/http";
+import { inject, type OnDestroy, Service, signal } from "@angular/core";
+import { catchError, defaultIfEmpty, defer, filter, finalize, forkJoin, map, merge, type Observable, takeUntil, tap, throwError } from "rxjs";
 import { UploadItem } from "./upload-item";
 import { UploadOptions } from "./upload-options.class";
 
@@ -29,35 +12,21 @@ export class UploadService implements OnDestroy {
     items = signal<UploadItem[]>([]);
     uploadOptions = new UploadOptions({});
 
-    addFileToList(
-        file: File,
-        options: Partial<UploadOptions> = this.uploadOptions,
-    ) {
+    addFileToList(file: File, options: Partial<UploadOptions> = this.uploadOptions) {
         const config = new UploadOptions(options);
         if (this.items().length >= config.maxFilesNum) {
             throw new Error("UploadService: max number of files reached");
         }
 
-        const extension = file.name.includes(".")
-            ? file.name.split(".").pop()?.toLowerCase()
-            : "";
-        if (
-            !config.validExtensions.some((value) => value.toLowerCase() === extension)
-        ) {
-            throw new Error(
-                `UploadService: file extension not supported. ALLOWED EXT: ${JSON.stringify(config.validExtensions)}`,
-            );
+        const extension = file.name.includes(".") ? file.name.split(".").pop()?.toLowerCase() : "";
+        if (!config.validExtensions.some((value) => value.toLowerCase() === extension)) {
+            throw new Error(`UploadService: file extension not supported. ALLOWED EXT: ${JSON.stringify(config.validExtensions)}`);
         }
         if (file.size > config.maxFileSize) {
-            throw new Error(
-                `UploadService: file is too big to be uploaded. MAX SIZE: ${config.maxFileSize / 1000} kb.`,
-            );
+            throw new Error(`UploadService: file is too big to be uploaded. MAX SIZE: ${config.maxFileSize / 1000} kb.`);
         }
 
-        this.items.update((items) => [
-            ...items,
-            new UploadItem(file, config.prefix),
-        ]);
+        this.items.update((items) => [...items, new UploadItem(file, config.prefix)]);
     }
 
     removeFileFromList(item: UploadItem) {
@@ -79,8 +48,7 @@ export class UploadService implements OnDestroy {
         return defer(() => {
             const endpoint = this.endpoint();
             if (!endpoint) throw new Error("UploadService: endpoint not set");
-            if (item.pending())
-                throw new Error("UploadService: file already uploading");
+            if (item.pending()) throw new Error("UploadService: file already uploading");
 
             item.start();
             const formData = new FormData();
@@ -94,9 +62,7 @@ export class UploadService implements OnDestroy {
                 .pipe(
                     tap((event) => {
                         if (event.type === HttpEventType.UploadProgress && event.total) {
-                            item.progress.set(
-                                Math.min(100, Math.round((100 * event.loaded) / event.total)),
-                            );
+                            item.progress.set(Math.min(100, Math.round((100 * event.loaded) / event.total)));
                         }
                         if (event.type === HttpEventType.Response) {
                             item.progress.set(100);
@@ -126,12 +92,12 @@ export class UploadService implements OnDestroy {
             if (!waitAtTheEnd) return merge(...requests);
 
             const cancelled = Symbol("cancelled");
-            return forkJoin(
-                requests.map((request) => request.pipe(defaultIfEmpty(cancelled))),
-            ).pipe(
-                map((results) => results.filter((result) => result !== cancelled)),
-                filter((results) => results.length > 0),
-            );
+            return forkJoin(requests.map((request) => request
+                .pipe(defaultIfEmpty(cancelled))))
+                .pipe(
+                    map((results) => results.filter((result) => result !== cancelled)),
+                    filter((results) => results.length > 0),
+                );
         });
     }
 }
@@ -141,8 +107,7 @@ export function uploadErrorMessage(error: unknown): string {
         const body: unknown = error.error;
         if (typeof body === "string" && body) return body;
         if (body && typeof body === "object") {
-            if ("message" in body && typeof body.message === "string")
-                return body.message;
+            if ("message" in body && typeof body.message === "string") return body.message;
             if ("error" in body && typeof body.error === "string") return body.error;
         }
         return error.message;
