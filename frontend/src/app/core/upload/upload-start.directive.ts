@@ -1,9 +1,10 @@
-import { Directive, inject, input, output } from "@angular/core";
-import { UploadService } from "./upload.service";
+import { DestroyRef, Directive, inject, input, output } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { finalize } from "rxjs";
+import { UploadService, uploadErrorMessage } from "./upload.service";
 
 @Directive({
 	selector: "[uploadStart]",
-	standalone: true,
 	host: {
 		"(click)": "startUpload()",
 		"[style.cursor]": '"pointer"',
@@ -11,27 +12,58 @@ import { UploadService } from "./upload.service";
 })
 export class UploadStartDirective {
 	#upload = inject(UploadService);
-	load = output<any>();
+	#destroyRef = inject(DestroyRef);
+	#running = false;
+	#timers = new Set<ReturnType<typeof setTimeout>>();
+	load = output<unknown>();
 	complete = output();
 	fail = output<string>();
 
 	waitAtTheEnd = input(false);
-	removeAfterDelay = input<number>(null);
+	removeAfterDelay = input<number | null>(null);
+
+	constructor() {
+		this.#destroyRef.onDestroy(() => {
+			for (const timer of this.#timers) clearTimeout(timer);
+		});
+	}
 
 	startUpload() {
-		this.#upload.uploadAll(this.waitAtTheEnd()).subscribe({
-			next: (res) => this.load.emit(res),
-			error: (err) => this.fail.emit(err),
-			complete: () => {
-				this.complete.emit();
-				if (this.removeAfterDelay() === null) return;
-				setTimeout(() => {
-					this.#upload
+		if (
+			this.#running ||
+			!this.#upload.items().some((item) => !item.completed() && !item.pending())
+		)
+			return;
+		this.#running = true;
+		let receivedResponse = false;
+		this.#upload
+			.uploadAll(this.waitAtTheEnd())
+			.pipe(
+				takeUntilDestroyed(this.#destroyRef),
+				finalize(() => {
+					this.#running = false;
+				}),
+			)
+			.subscribe({
+				next: (res) => {
+					receivedResponse = true;
+					this.load.emit(res);
+				},
+				error: (err: unknown) => this.fail.emit(uploadErrorMessage(err)),
+				complete: () => {
+					if (this.#destroyRef.destroyed || !receivedResponse) return;
+					this.complete.emit();
+					const delay = this.removeAfterDelay();
+					if (delay === null) return;
+					const completed = this.#upload
 						.items()
-						.filter((item) => item.completed())
-						.forEach((item) => this.#upload.removeFileFromList(item));
-				}, this.removeAfterDelay());
-			},
-		});
+						.filter((item) => item.completed());
+					const timer = setTimeout(() => {
+						this.#timers.delete(timer);
+						for (const item of completed) this.#upload.removeFileFromList(item);
+					}, delay);
+					this.#timers.add(timer);
+				},
+			});
 	}
 }

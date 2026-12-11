@@ -1,95 +1,90 @@
-import { computed, signal, type WritableSignal } from "@angular/core";
-import { Subject, type Subscription } from "rxjs";
+import { computed, Signal, signal } from "@angular/core";
+import { Subject } from "rxjs";
 
 export class UploadItem {
-	constructor(file: File) {
-		this.file = signal(file);
+    // FileReader necessario per la lettura dei file come DataURL (base64 encoded)
+    private readonly reader = new FileReader();
 
-		//crea un reader per leggere il file
-		const reader = new FileReader();
+    // Subject per annullare l'upload
+    private readonly cancel = new Subject<void>();
 
-		reader.onload = (_e: Event) => {
-			// imposta il src dell'immagine (ammesso che lo sia)
-			const base64: string = reader.result as string;
-			this.src.set(base64);
+    // Observable per notificare quando l'upload è stato annullato
+    readonly cancelled$ = this.cancel.asObservable();
 
-			// estrae il base64 dal file eliminando i metadati
-			const regex = new RegExp(/(data:)(.+)(;base64,)/);
-			const rawdata = base64.replace(regex, "");
-			this.base64.set(rawdata);
-		};
+    // File associato all'upload
+    readonly file: Signal<File>;
 
-		// legge il file come base64
-		reader.readAsDataURL(this.file());
+    // Nome del file (con prefisso opzionale)
+    readonly filename: Signal<string>;
 
-		this.progressSubscription = this.progress$.subscribe(this.onLoad);
-	}
+    // Dimensione del file in kilobyte (approssimata)
+    readonly size: Signal<number>;
 
-	// file signal
-	file: WritableSignal<File>;
+    // Data URL del file (base64 encoded)
+    readonly src = signal<string | undefined>(undefined);
 
-	// filename signal
-	filename = computed(() => this.file()?.name.trim().replace(/\s/g, "- "));
+    // Contenuto base64 del file
+    readonly base64 = signal<string | undefined>(undefined);
 
-	// file size signal
-	size = computed(() => Math.round(this.file()?.size / 1000));
+    // Progresso dell'upload (0-100)
+    readonly progress = signal(0);
 
-	// src image property for preview thumbnail
-	src = signal<string>(undefined);
+    // Messaggio di errore dell'upload (se presente)
+    readonly error = signal<string | undefined>(undefined);
 
-	// base64 signal for file content
-	base64 = signal<string>(undefined);
+    // Stato dell'upload (PENDING, SUCCESS, FAIL)
+    readonly status = signal<"PENDING" | "SUCCESS" | "FAIL" | null>(null);
 
-	// progress Subject for upload progress
-	progress$ = new Subject<number>();
+    // Stati derivati dall'upload
+    readonly pending = computed(() => this.status() === "PENDING");
+    readonly completed = computed(() => this.status() === "SUCCESS");
+    readonly failed = computed(() => this.status() === "FAIL");
 
-	// progress signal for upload progress updated by the onLoad method
-	progress = signal<number>(0);
-
-	// Subscription to the progress Subject
-	private progressSubscription: Subscription;
-
-	// computed signal for the content of the file
-	text = computed(() => {
-		try {
-			return atob(this.base64());
+    // Contenuto testuale del file (se interpretabile come UTF-8)
+    readonly text = computed(() => {
+        const base64 = this.base64();
+        if (base64 === undefined) return "";
+        try {
+            const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+            if (bytes.some((value) => value < 9 || (value > 13 && value < 32))) {
+                return "BINARY FILE";
+            }
+            return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 		} catch {
 			return "BINARY FILE";
 		}
 	});
 
-	// error message from server
-	error = signal<string>(undefined);
+    constructor(file: File, prefix = "") {
+        this.file = signal(file).asReadonly();
+        this.filename = computed(() => prefix + this.file().name.trim().replace(/\s/g, "-"),);
+        this.size = computed(() => Math.round(this.file().size / 1000));
 
-	// status signal for the upload status
-	status = signal<"PENDING" | "SUCCESS" | "FAIL">(undefined);
+        this.reader.onload = () => {
+            if (typeof this.reader.result !== "string") return;
+            this.src.set(this.reader.result);
+            this.base64.set(this.reader.result.slice(this.reader.result.indexOf(",") + 1),);
+        };
 
-	// computed signal for the status
-	pending = computed(() => this.status() === "PENDING");
+        this.reader.onerror = () => {
+            this.error.set(this.reader.error?.message ?? "Unable to read file");
+        };
 
-	// computed signal for the status
-	completed = computed(() => this.status() === "SUCCESS");
+        this.reader.readAsDataURL(file);
+    }
 
-	// computed signal for the status
-	failed = computed(() => this.status() === "FAIL");
 
-	// onLoad pipe for the progress Subject
-	private onLoad = {
-		next: (p) => {
-			this.status.set("PENDING");
-			this.progress.set(p);
-		},
-		error: (err) => {
-			this.status.set("FAIL");
-			this.error.set(err);
-		},
-		complete: () => {
-			this.status.set("SUCCESS");
-		},
-	};
+    // Inizia l'upload impostando lo stato su PENDING e azzerando errori e progresso
+    start() {
+        this.error.set(undefined);
+        this.progress.set(0);
+        this.status.set("PENDING");
+    }
 
-	// unsubscribe from the progress Subject
+    // Annulla l'upload in corso e pulisce le risorse
 	unsubscribe() {
-		this.progressSubscription.unsubscribe();
+        this.cancel.next();
+        this.cancel.complete();
+        if (this.reader.readyState === FileReader.LOADING) this.reader.abort();
 	}
 }
