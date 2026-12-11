@@ -4,12 +4,11 @@ import { Directive, input } from '@angular/core';
     selector: '[pem-download]',
     standalone: true,
     host: {
-        "(click)": "download()"
-    }
+        '(click)': 'download()',
+    },
 })
 export class PemDownloadDirective {
-
-    pem = input.required<string>({ alias: "pem-download" });
+    pem = input.required<string>({ alias: 'pem-download' });
     filename = input.required<string>();
 
     download() {
@@ -21,5 +20,4 @@ export class PemDownloadDirective {
         a.click();
         window.URL.revokeObjectURL(url);
     }
-
 }

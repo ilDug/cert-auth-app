@@ -14,5 +14,5 @@ export const appConfig: ApplicationConfig = {
         provideRouter(routes, withComponentInputBinding()),
         provideHttpClient(withInterceptors([logInterceptor, pkiInterceptor])),
         { provide: LOCALE_ID, useValue: 'it-IT' },
-    ]
+    ],
 };

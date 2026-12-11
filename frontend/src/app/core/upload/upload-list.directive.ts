@@ -4,10 +4,9 @@ import { UploadService } from './upload.service';
 @Directive({
     selector: '[UploadList]',
     exportAs: 'UploadList',
-    standalone: true
+    standalone: true,
 })
 export class UploadListDirective {
-
     // UploadService instance
     #upload$ = inject(UploadService);
 
@@ -24,7 +23,7 @@ export class UploadListDirective {
     endpoint = input.required<string>();
 
     // update the endpoint in the UploadService when the directive's endpoint input changes
-    #endpointEffect = effect(() => this.#upload$.endpoint = this.endpoint());
+    #endpointEffect = effect(() => (this.#upload$.endpoint = this.endpoint()));
 
     // add an item to the list of uploads in the UploadService
     clear() {

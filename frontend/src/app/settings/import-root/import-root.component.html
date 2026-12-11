@@ -1,73 +1,74 @@
 <h4><i class="fa-thin fa-file-arrow-up me-2 t-main"></i> Import ROOT CERTIFICATION AUTHORITY</h4>
 
 <p>
-  Importa il certificato Root della Certification Authority esistente, insieme alla chiave privata e
-  alla passphrase. Utile per quando si posiede già un certificato distribuito ai singoli client, e
-  con il quale si ha la necessità di ricostruire una pki. Caricare i file ed inserire la passphrase.
+    Importa il certificato Root della Certification Authority esistente, insieme alla chiave privata
+    e alla passphrase. Utile per quando si posiede già un certificato distribuito ai singoli client,
+    e con il quale si ha la necessità di ricostruire una pki. Caricare i file ed inserire la
+    passphrase.
 </p>
 
 <p>
-  <span class="t-warn">Attenzione</span> tutto il contenuto dell'attuale PKI verrà cancellato.
-  Prevedere una copia di backup.
+    <span class="t-warn">Attenzione</span> tutto il contenuto dell'attuale PKI verrà cancellato.
+    Prevedere una copia di backup.
 </p>
 
 <div class="grid-2 g-3 align-end">
-  <div class="section" id="certificate">
-    <div class="drop-area t-center grid-1" fileDrop [(value)]="cert">
-      @if (!cert()) {
-        <p class="t-main">
-          drop <br />
-          <span class="t-accent">CA CERTIFICATE</span> <br />
-          (or click to select)
-        </p>
-      } @else {
-        <p class="t-alter">
-          <i class="fa-light fa-file-certificate me-2 fa-2x"></i>{{ cert().length }} bytes
-        </p>
-      }
+    <div class="section" id="certificate">
+        <div class="drop-area t-center grid-1" fileDrop [(value)]="cert">
+            @if (!cert()) {
+                <p class="t-main">
+                    drop <br />
+                    <span class="t-accent">CA CERTIFICATE</span> <br />
+                    (or click to select)
+                </p>
+            } @else {
+                <p class="t-alter">
+                    <i class="fa-light fa-file-certificate me-2 fa-2x"></i>{{ cert().length }} bytes
+                </p>
+            }
+        </div>
     </div>
-  </div>
 
-  <div class="section" id="private">
-    <div class="drop-area t-center grid-1" fileDrop [(value)]="key">
-      @if (!key()) {
-        <p class="t-main">
-          drop <br />
-          <span class="t-charm">PRIVATE KEY</span> <br />
-          (or click to select)
-        </p>
-      } @else {
-        <p class="t-alter">
-          <i class="fa-light fa-key-skeleton me-2 fa-2x"></i>{{ key().length }} bytes
-        </p>
-      }
+    <div class="section" id="private">
+        <div class="drop-area t-center grid-1" fileDrop [(value)]="key">
+            @if (!key()) {
+                <p class="t-main">
+                    drop <br />
+                    <span class="t-charm">PRIVATE KEY</span> <br />
+                    (or click to select)
+                </p>
+            } @else {
+                <p class="t-alter">
+                    <i class="fa-light fa-key-skeleton me-2 fa-2x"></i>{{ key().length }} bytes
+                </p>
+            }
+        </div>
     </div>
-  </div>
 
-  <div class="section" id="passphrase">
-    <div class="field">
-      <label for="passphrase">Passphrase</label>
-      <input
-        type="password"
-        id="passphrase"
-        placeholder="Enter passphrase"
-        [formField]="form.passphrase"
-      />
+    <div class="section" id="passphrase">
+        <div class="field">
+            <label for="passphrase">Passphrase</label>
+            <input
+                type="password"
+                id="passphrase"
+                placeholder="Enter passphrase"
+                [formField]="form.passphrase"
+            />
+        </div>
+        @if (form.passphrase().errors().length > 0 && form.passphrase().touched()) {
+            <span class="t-error">Errore:</span> {{ form.passphrase().errors()[0].message }}
+        }
     </div>
-    @if(form.passphrase().errors().length > 0 && form.passphrase().touched()) {
-      <span class="t-error">Errore:</span> {{ form.passphrase().errors()[0].message }}
-    }
-  </div>
 
-  <p class="t-right">
-    <button class="btn btn-alter" (click)="importRoot()">
-      <i class="fa-light fa-file-arrow-up me-2"></i>Import ROOT CA
-    </button>
-  </p>
-  <p class="">
-    <span class="t-warn">Attenzione:</span> Tutti i dati della PKI attuale verranno cancellati.
-    @if (form().errors().length > 0) {
-      <span class="t-error">Errore:</span> {{ form().errors()[0].message }}
-    }
-  </p>
+    <p class="t-right">
+        <button class="btn btn-alter" (click)="importRoot()">
+            <i class="fa-light fa-file-arrow-up me-2"></i>Import ROOT CA
+        </button>
+    </p>
+    <p class="">
+        <span class="t-warn">Attenzione:</span> Tutti i dati della PKI attuale verranno cancellati.
+        @if (form().errors().length > 0) {
+            <span class="t-error">Errore:</span> {{ form().errors()[0].message }}
+        }
+    </p>
 </div>

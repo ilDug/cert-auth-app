@@ -1,11 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
-import { CertificateInputModel } from '@app/core/interfaces'
-import { form, FormField, required, schema, submit } from '@angular/forms/signals'
+import { CertificateInputModel } from '@app/core/interfaces';
+import { form, FormField, required, schema, submit } from '@angular/forms/signals';
 import { catchError, lastValueFrom, map, of, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { NgxToastService } from '@ildug/ngx-toast';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-
 
 @Component({
     imports: [FormField],
@@ -14,10 +13,9 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
     templateUrl: './root.html',
 })
 export class RootBuilder {
-    http = inject(HttpClient)
-    router = inject(Router)
-    toast = inject(NgxToastService)
-
+    http = inject(HttpClient);
+    router = inject(Router);
+    toast = inject(NgxToastService);
 
     model = signal<CertificateInputModel>({
         commonName: '',
@@ -25,31 +23,30 @@ export class RootBuilder {
         organizationalUnit: 'Information and Technology',
         country: 'IT',
         state: '*',
-        locality: '*'
+        locality: '*',
     });
 
     schema = schema<CertificateInputModel>((root) => {
-        required(root.commonName, { message: 'Common Name is required' })
-        required(root.organization, { message: 'Organization is required' })
-    })
+        required(root.commonName, { message: 'Common Name is required' });
+        required(root.organization, { message: 'Organization is required' });
+    });
 
-    form = form(this.model, this.schema)
+    form = form(this.model, this.schema);
 
     async onSubmit(event: Event) {
         event.preventDefault();
 
         const success = await submit(this.form, async (field) => {
-            const creation$ = this.http.post<boolean>('/api/pki/root', field().value())
-                .pipe(
-                    tap(_ => console.log('Creating root certificate:', _)),
-                    map(_ => null),
-                    catchError((err: HttpErrorResponse) => {
-                        console.error('Error creating root certificate:', err);
-                        return of({ kind: 'serverError', message: err.error.error });
-                    })
-                );
-            return await lastValueFrom(creation$)
-        })
+            const creation$ = this.http.post<boolean>('/api/pki/root', field().value()).pipe(
+                tap((_) => console.log('Creating root certificate:', _)),
+                map((_) => null),
+                catchError((err: HttpErrorResponse) => {
+                    console.error('Error creating root certificate:', err);
+                    return of({ kind: 'serverError', message: err.error.error });
+                }),
+            );
+            return await lastValueFrom(creation$);
+        });
 
         if (success) {
             this.toast.info('Root certificate created successfully', 3000);
@@ -58,6 +55,4 @@ export class RootBuilder {
             }, 3000);
         }
     }
-
 }
-

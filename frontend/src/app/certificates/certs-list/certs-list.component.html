@@ -1,40 +1,48 @@
 @if (certs$.PENDING()) {
-  <p>Loading certificates...</p>
+    <p>Loading certificates...</p>
 } @else if (certs$.ERROR()) {
-  <p class="t-error">Error loading certificates.: {{ certs$.ERROR()}}</p>
+    <p class="t-error">Error loading certificates.: {{ certs$.ERROR() }}</p>
 } @else {
-  <div class="p-3">
-    <table class="table">
-      <thead>
-        <tr>
-          <th scope="col">#</th>
-          <th scope="col">FQDN</th>
-          <th scope="col">Serial</th>
-          <th scope="col">Scadenza</th>
-          <th scope="col">altNames</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (c of certs$.list(); track c.serial) {
-          <tr [routerLink]="['/certificates', c.commonName]" style="cursor: pointer; vertical-align:top;">
-            <th scope="row">{{ $index + 1 }}</th>
-            <td>
-                <span class="t-accent" [class.t-warn]="c.isExpired"><strong>{{ c.commonName }}</strong></span> <br>
-            </td>
-            <td>{{ c.serial }}</td>
-            <td>{{ c.expDate | date }}</td>
-            <td>
-                @for(name of c.altNames; track name){
-                    <span class="bg-main br-5 p-1 t-white mb-3" [class.me-2]="!$last"> {{ name }} </span> 
-                  }
-            </td>
-          </tr>
-        } @empty {
-          <tr class="t-center t-xl t-warn">
-            <td [colSpan]="6">No certificates found</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+    <div class="p-3">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">FQDN</th>
+                    <th scope="col">Serial</th>
+                    <th scope="col">Scadenza</th>
+                    <th scope="col">altNames</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (c of certs$.list(); track c.serial) {
+                    <tr
+                        [routerLink]="['/certificates', c.commonName]"
+                        style="cursor: pointer; vertical-align: top"
+                    >
+                        <th scope="row">{{ $index + 1 }}</th>
+                        <td>
+                            <span class="t-accent" [class.t-warn]="c.isExpired"
+                                ><strong>{{ c.commonName }}</strong></span
+                            >
+                            <br />
+                        </td>
+                        <td>{{ c.serial }}</td>
+                        <td>{{ c.expDate | date }}</td>
+                        <td>
+                            @for (name of c.altNames; track name) {
+                                <span class="bg-main br-5 p-1 t-white mb-3" [class.me-2]="!$last">
+                                    {{ name }}
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                } @empty {
+                    <tr class="t-center t-xl t-warn">
+                        <td [colSpan]="6">No certificates found</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }

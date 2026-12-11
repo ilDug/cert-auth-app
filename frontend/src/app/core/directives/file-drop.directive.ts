@@ -10,13 +10,12 @@ import { Directive, model, output, signal } from '@angular/core';
         '[class.drag-hover]': 'isHover()',
         '[attr.hover]': "isHover() ? '' : null",
         '[attr.droppable]': 'true',
-        '(click)': 'selectFile()'
-    }
+        '(click)': 'selectFile()',
+    },
 })
 export class FileDropDirective {
-
     // contenuto del file
-    value = model.required<string>(); 
+    value = model.required<string>();
 
     // indica se il mouse è sopra l'area di caricamento
     isHover = signal<boolean>(false);
@@ -52,12 +51,12 @@ export class FileDropDirective {
         const input: HTMLInputElement = document.createElement('input'); // crea un input
         input.type = 'file'; // setta il tipo di input
 
-        input.onchange = (e: Event) => { // azioni da eseguire al cambio del valore dell'input
+        input.onchange = (e: Event) => {
+            // azioni da eseguire al cambio del valore dell'input
             const file: File = input.files[0]; // recupera il file
             this.#onAddFile(file); // aggiunge il file alla lista
-        }
+        };
         input.click(); // simula il click sull'input
-
     }
 
     // azioni da eseguire all'aggiunta di un file
@@ -65,13 +64,12 @@ export class FileDropDirective {
         try {
             const reader = new FileReader(); // crea un reader
 
-            reader.onload = (e: Event) => { 
+            reader.onload = (e: Event) => {
                 const content: string = reader.result as string; // recupera il contenuto del file
                 this.value.set(content); // setta il contenuto del file
-            }
-            
-            reader.readAsText(file); // legge il file come testo
+            };
 
+            reader.readAsText(file); // legge il file come testo
         } catch (e) {
             this.error.emit(e.message ?? e); // emette l'errore
             return false; // prevent default

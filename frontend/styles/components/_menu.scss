@@ -1,8 +1,8 @@
-@use "buttons" as *;
-@use "../core/colors" as c;
+@use 'buttons' as *;
+@use '../core/colors' as c;
 
 .menu-ref {
-    --caret: "\f107";
+    --caret: '\f107';
 
     @extend .btn;
 
@@ -41,7 +41,8 @@
 }
 
 @each $tint, $color in c.$theme {
-    .menu-#{$tint}, .menu-#{$tint}:hover {
+    .menu-#{$tint},
+    .menu-#{$tint}:hover {
         @if $btn-c-shade == 0 {
             color: white;
         } @else {
@@ -68,7 +69,8 @@
         }
     }
 }
-.menu-white, .menu-white:hover {
+.menu-white,
+.menu-white:hover {
     color: var(--c-body);
 }
 

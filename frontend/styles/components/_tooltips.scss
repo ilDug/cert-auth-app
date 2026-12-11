@@ -14,7 +14,7 @@
     display: none;
 }
 
-*[data-tooltip]:hover + .tooltip{
+*[data-tooltip]:hover + .tooltip {
     display: block;
 }
 
@@ -23,7 +23,7 @@
 //     --tt-arrow-size: 8px;
 //     --tt-c: var(--c-gray-200);
 //     --tt-bg: var(--c-gray-700);
-    
+
 //     position: relative;
 //     // &::before,
 //     // &::after {
@@ -64,7 +64,6 @@
 //         border-top-color: var(--tt-bg);
 //         transform-origin: top center;
 //     }
-
 
 //     &:hover::after {
 //         --tt-scale: 1;

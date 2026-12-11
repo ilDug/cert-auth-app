@@ -5,21 +5,20 @@ import { UploadClearDirective } from './upload-clear.directive';
 import { UploadStartDirective } from './upload-start.directive';
 import { UploadRemoveDirective } from './upload-remove.directive';
 
-
 @NgModule({
     imports: [
         UploadAreaDirective,
         UploadListDirective,
         UploadClearDirective,
         UploadStartDirective,
-        UploadRemoveDirective
+        UploadRemoveDirective,
     ],
     exports: [
         UploadAreaDirective,
         UploadListDirective,
         UploadClearDirective,
         UploadStartDirective,
-        UploadRemoveDirective
-    ]
+        UploadRemoveDirective,
+    ],
 })
-export class UploadModule { }
+export class UploadModule {}

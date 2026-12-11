@@ -11,15 +11,17 @@ import { Certificate } from '@app/core/interfaces';
     selector: 'ca-keys-display',
     imports: [CommonModule, CdkCopyToClipboard, MatTooltip, PemDownloadDirective, RouterLink],
     templateUrl: './keys-display.component.html',
-    styles: ``
+    styles: ``,
 })
 export class KeysDisplayComponent {
-    subject = input<string>(null, { alias: "key" });
-    tab = signal<string>("info");
+    subject = input<string>(null, { alias: 'key' });
+    tab = signal<string>('info');
 
-    #parser = (data: Certificate) => ({ ...data, expDate: new Date(data.expDate) })
+    #parser = (data: Certificate) => ({ ...data, expDate: new Date(data.expDate) });
 
-    certResource = httpResource<Certificate>(() => `/api/server/certificates/${this.subject()}`, { parse: this.#parser })
+    certResource = httpResource<Certificate>(() => `/api/server/certificates/${this.subject()}`, {
+        parse: this.#parser,
+    });
 
     cert = this.certResource.value;
 

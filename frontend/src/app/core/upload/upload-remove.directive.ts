@@ -8,10 +8,9 @@ import { UploadItem } from './upload-item';
     host: {
         '(click)': 'removeFileFromList()',
         '[style.cursor]': '"pointer"',
-    }
+    },
 })
 export class UploadRemoveDirective {
-
     #upload = inject(UploadService);
 
     item = input.required<UploadItem>({ alias: 'uploadRemoveItem' });
@@ -22,5 +21,4 @@ export class UploadRemoveDirective {
         this.#upload.removeFileFromList(this.item());
         return false;
     }
-
 }

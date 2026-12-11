@@ -1,4 +1,4 @@
-@use "../core//mixins" as mx;
+@use '../core//mixins' as mx;
 
 #offcanvas {
     --offc-width: 20rem;
@@ -24,7 +24,9 @@
     flex-direction: column;
 
     visibility: hidden;
-    transition: transform 500ms ease, visibility 500ms ease;
+    transition:
+        transform 500ms ease,
+        visibility 500ms ease;
 
     &.offcanvas-left {
         left: 0;

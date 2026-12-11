@@ -6,7 +6,6 @@ export interface PkiDetails {
     info?: string;
 }
 
-
 export interface RootPackage {
     crt: string;
     key: string;

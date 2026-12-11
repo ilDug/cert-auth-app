@@ -10,30 +10,38 @@ import { httpResource } from '@angular/common/http';
 
 @Component({
     selector: 'ca-certs-display',
-    imports: [CommonModule, CdkCopyToClipboard, MatTooltip, PemDownloadDirective, RouterLink, NgxConfirmDirective],
+    imports: [
+        CommonModule,
+        CdkCopyToClipboard,
+        MatTooltip,
+        PemDownloadDirective,
+        RouterLink,
+        NgxConfirmDirective,
+    ],
     templateUrl: './certs-display.component.html',
     styles: `
-    
-    .description{
-        display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem;
-        dt{
-            font-weight: bold;
-            
+        .description {
+            display: grid;
+            grid-template-columns: max-content 1fr;
+            gap: 0.5rem;
+            dt {
+                font-weight: bold;
+            }
         }
-
-    }
-    `
+    `,
 })
 export class CertsDisplayComponent {
     router = inject(Router);
     certs$ = inject(CertificatesService);
-    subject = input<string>(null, { alias: "cert" });
+    subject = input<string>(null, { alias: 'cert' });
 
-    tab = signal<string>("info");
+    tab = signal<string>('info');
 
-    #parser = (data: Certificate) => ({ ...data, expDate: new Date(data.expDate) })
+    #parser = (data: Certificate) => ({ ...data, expDate: new Date(data.expDate) });
 
-    certResource = httpResource<Certificate>(() => `/api/server/certificates/${this.subject()}`, { parse: this.#parser })
+    certResource = httpResource<Certificate>(() => `/api/server/certificates/${this.subject()}`, {
+        parse: this.#parser,
+    });
 
     cert = this.certResource.value;
 
@@ -43,12 +51,7 @@ export class CertsDisplayComponent {
     // pem = this.pemResource.value;
     // info = this.infoResource.value;
 
-
     remove() {
-        this.certs$.remove(this.subject())
-            .subscribe(
-                () => this.router.navigate(['/certificates']),
-            )
+        this.certs$.remove(this.subject()).subscribe(() => this.router.navigate(['/certificates']));
     }
-
 }

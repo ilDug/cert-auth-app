@@ -12,8 +12,8 @@ import { UploadService } from './upload.service';
         '(click)': 'selectFile()', // evento di click per aprire il filemanager dialog di sistema
         '[class.drag-hover]': 'isHover()', // classe da aggiungere in caso di hover
         '[attr.hover]': "isHover() ? '' : null", // attributo da aggiungere in caso di hover
-        '[attr.droppable]': 'true' // aggiunge l'attributo droppable
-    }
+        '[attr.droppable]': 'true', // aggiunge l'attributo droppable
+    },
 })
 export class UploadAreaDirective {
     // emette il file aggiunto
@@ -24,7 +24,9 @@ export class UploadAreaDirective {
 
     //opzioni di caricamento
     uploadOptions = input<Partial<UploadOptions>>({});
-    #optionsEffect = effect(() => this.#upload$.uploadOptions = new UploadOptions(this.uploadOptions()));
+    #optionsEffect = effect(
+        () => (this.#upload$.uploadOptions = new UploadOptions(this.uploadOptions())),
+    );
 
     // indica se il mouse è sopra l'area di caricamento
     isHover = signal<boolean>(false);
@@ -60,12 +62,12 @@ export class UploadAreaDirective {
         const input: HTMLInputElement = document.createElement('input'); // crea un input
         input.type = 'file'; // setta il tipo di input
 
-        input.onchange = (e: Event) => { // azioni da eseguire al cambio del valore dell'input
+        input.onchange = (e: Event) => {
+            // azioni da eseguire al cambio del valore dell'input
             const file: File = input.files[0]; // recupera il file
             this.#onAddFile(file); // aggiunge il file alla lista
-        }
+        };
         input.click(); // simula il click sull'input
-
     }
 
     // azioni da eseguire all'aggiunta di un file
@@ -78,6 +80,4 @@ export class UploadAreaDirective {
             return false; // prevent default
         }
     }
-
-
 }

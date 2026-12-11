@@ -18,8 +18,8 @@ import { NgxToastService } from '@ildug/ngx-toast';
 export class CertificationAuthority {
     pki$ = inject(PKIService);
     toast = inject(NgxToastService);
-    intermediateInfoResource = httpResource<PkiDetails>(() => `/api/pki/intermediate`)
-    info = this.intermediateInfoResource.value
+    intermediateInfoResource = httpResource<PkiDetails>(() => `/api/pki/intermediate`);
+    info = this.intermediateInfoResource.value;
 
     downloadRoot() {
         this.pki$.downloadRoot().subscribe(() => {

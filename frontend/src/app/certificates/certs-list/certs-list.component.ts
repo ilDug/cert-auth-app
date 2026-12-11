@@ -7,8 +7,8 @@ import { RouterModule } from '@angular/router';
     selector: 'ca-certs-list',
     imports: [CommonModule, RouterModule, DatePipe],
     templateUrl: './certs-list.component.html',
-    styles: ``
+    styles: ``,
 })
 export class CertsListComponent {
-  certs$ = inject(CertificatesService);
+    certs$ = inject(CertificatesService);
 }

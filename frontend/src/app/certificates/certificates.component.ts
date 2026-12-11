@@ -8,14 +8,14 @@ import { CertificatesService } from '../core';
     selector: 'ca-certificates',
     imports: [RouterLink, RouterOutlet],
     templateUrl: './certificates.component.html',
-    styles: ``
+    styles: ``,
 })
 export class CertificatesComponent {
     private dialog = inject(MatDialog);
     certs$ = inject(CertificatesService);
 
-    addCertificate(){
-        this.dialog.open(AddCertificateDialogComponent, { hasBackdrop: false, minWidth: "50vw" })
+    addCertificate() {
+        this.dialog.open(AddCertificateDialogComponent, { hasBackdrop: false, minWidth: '50vw' });
     }
 
     reload() {

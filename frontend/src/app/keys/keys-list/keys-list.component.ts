@@ -6,8 +6,8 @@ import { KeysService } from '../../core';
     selector: 'ca-keys-list',
     imports: [RouterModule],
     templateUrl: './keys-list.component.html',
-    styles: ``
+    styles: ``,
 })
 export class KeysListComponent {
-    keys = inject(KeysService)
+    keys = inject(KeysService);
 }

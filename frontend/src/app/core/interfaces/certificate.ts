@@ -26,9 +26,8 @@ export interface CertificateInputModel {
     commonName: string;
 }
 
-
 export interface LeafCertificateInputModel extends CertificateInputModel {
     days: number;
     wildcard: boolean;
     altNames: string[];
-} 
+}

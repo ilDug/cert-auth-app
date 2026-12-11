@@ -1,4 +1,3 @@
-
 import { Component, inject, signal } from '@angular/core';
 import { UploadModule, UploadOptions, UploadService } from '@app/core';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -9,16 +8,16 @@ import { NgxToastService } from '@ildug/ngx-toast';
     imports: [UploadModule, MatProgressBarModule],
     templateUrl: './import-pki.component.html',
     styles: ``,
-    providers: [UploadService]
+    providers: [UploadService],
 })
 export class ImportPkiComponent {
     private toast = inject(NgxToastService);
 
     uploadOptions: UploadOptions = new UploadOptions({
-        validExtensions: ["zip"],
+        validExtensions: ['zip'],
         maxFileSize: 4000000,
-        maxFilesNum: 1
-    })
+        maxFilesNum: 1,
+    });
 
     error = signal<string>(null);
 

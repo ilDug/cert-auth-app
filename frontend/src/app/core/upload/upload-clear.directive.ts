@@ -7,10 +7,9 @@ import { UploadService } from './upload.service';
     host: {
         '(click)': 'clearItemList()',
         '[style.cursor]': '"pointer"',
-    }
+    },
 })
 export class UploadClearDirective {
-
     #upload$ = inject(UploadService);
 
     clearItemList() {

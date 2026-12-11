@@ -1,4 +1,3 @@
-
 import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { NgxErrorsModule } from '@ildug/ngx-errors';
@@ -26,7 +25,7 @@ interface formModel {
     selector: 'ca-add-certificate-dialog',
     imports: [MatDialogModule, ReactiveFormsModule, NgxErrorsModule, MatCheckboxModule, FormField],
     templateUrl: './add-certificate-dialog.component.html',
-    styles: ``
+    styles: ``,
 })
 export class AddCertificateDialogComponent {
     toast = inject(NgxToastService);
@@ -42,7 +41,7 @@ export class AddCertificateDialogComponent {
         commonName: '',
         days: 365,
         wildcard: true,
-        altNames: ''
+        altNames: '',
     });
 
     form = form(this.model, (schema) => {
@@ -54,17 +53,15 @@ export class AddCertificateDialogComponent {
         required(schema.locality, { message: 'Locality is required' });
         min(schema.days, 2, { message: 'Minimum value is 2' });
         max(schema.days, 1825, { message: 'Maximum value is 1825' });
-    })
-
+    });
 
     async addCertificate(event: SubmitEvent) {
         event.preventDefault();
 
         const success = await submit(this.form, async (field) => {
-            if (field().invalid())
-                return { kind: 'validationError', message: 'Form is invalid' };
+            if (field().invalid()) return { kind: 'validationError', message: 'Form is invalid' };
 
-            const value = field().value()
+            const value = field().value();
             const names = value.altNames
                 .split(',')
                 .flatMap((part: string) => part.split(' '))
@@ -75,8 +72,8 @@ export class AddCertificateDialogComponent {
 
             const _ = this.cert$.add(body).pipe(
                 map(() => undefined),
-                catchError(err => of({ kind: 'serverError', message: err })),
-                tap(_ => console.log(_))
+                catchError((err) => of({ kind: 'serverError', message: err })),
+                tap((_) => console.log(_)),
             );
 
             return await lastValueFrom(_);
@@ -86,9 +83,5 @@ export class AddCertificateDialogComponent {
             this.toast.info('Certificate added successfully', 5000);
             this.#ref.close();
         }
-
     }
-
-
-
 }

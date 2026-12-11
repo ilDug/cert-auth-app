@@ -1,5 +1,5 @@
-import { WritableSignal, computed, signal } from "@angular/core";
-import { Subject, Subscription } from "rxjs";
+import { WritableSignal, computed, signal } from '@angular/core';
+import { Subject, Subscription } from 'rxjs';
 
 export class UploadItem {
     constructor(file: File) {
@@ -14,7 +14,7 @@ export class UploadItem {
             this.src.set(base64);
 
             // estrae il base64 dal file eliminando i metadati
-            const regex = new RegExp(/(data:)(.+)(;base64,)/)
+            const regex = new RegExp(/(data:)(.+)(;base64,)/);
             const rawdata = base64.replace(regex, '');
             this.base64.set(rawdata);
         };
@@ -25,11 +25,11 @@ export class UploadItem {
         this.progressSubscription = this.progress$.subscribe(this.onLoad);
     }
 
-    // file signal 
+    // file signal
     file: WritableSignal<File>;
 
     // filename signal
-    filename = computed(() => this.file()?.name.trim().replace(/\s/g, "- "));
+    filename = computed(() => this.file()?.name.trim().replace(/\s/g, '- '));
 
     // file size signal
     size = computed(() => Math.round(this.file()?.size / 1000));
@@ -39,7 +39,7 @@ export class UploadItem {
 
     // base64 signal for file content
     base64 = signal<string>(undefined);
-    
+
     // progress Subject for upload progress
     progress$ = new Subject<number>();
 
@@ -54,46 +54,42 @@ export class UploadItem {
         try {
             return atob(this.base64());
         } catch {
-            return "BINARY FILE";
+            return 'BINARY FILE';
         }
-    })
+    });
 
     // error message from server
     error = signal<string>(undefined);
 
     // status signal for the upload status
-    status = signal<"PENDING" | "SUCCESS" | "FAIL">(undefined);
+    status = signal<'PENDING' | 'SUCCESS' | 'FAIL'>(undefined);
 
     // computed signal for the status
-    pending = computed(() => this.status() == "PENDING");
+    pending = computed(() => this.status() == 'PENDING');
 
     // computed signal for the status
-    completed = computed(() => this.status() == "SUCCESS");
-    
+    completed = computed(() => this.status() == 'SUCCESS');
+
     // computed signal for the status
-    failed = computed(() => this.status() == "FAIL");
+    failed = computed(() => this.status() == 'FAIL');
 
     // onLoad pipe for the progress Subject
     private onLoad = {
-        next: p => {
-            this.status.set("PENDING");
+        next: (p) => {
+            this.status.set('PENDING');
             this.progress.set(p);
         },
-        error: err => {
-            this.status.set("FAIL");
+        error: (err) => {
+            this.status.set('FAIL');
             this.error.set(err);
         },
         complete: () => {
-            this.status.set("SUCCESS");
-        }
-    }
+            this.status.set('SUCCESS');
+        },
+    };
 
     // unsubscribe from the progress Subject
     unsubscribe() {
         this.progressSubscription.unsubscribe();
     }
-
-
 }
-
-

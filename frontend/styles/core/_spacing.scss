@@ -10,12 +10,12 @@ $levels: (
 );
 
 $sides: (
-    t: "top",
-    b: "bottom",
-    l: "left",
-    r: "right",
-    s: "left",
-    e: "right",
+    t: 'top',
+    b: 'bottom',
+    l: 'left',
+    r: 'right',
+    s: 'left',
+    e: 'right',
 );
 
 @each $lev, $val in $levels {
@@ -29,7 +29,6 @@ $sides: (
         gap: $val !important;
     }
 
-
     .px-#{$lev} {
         padding-left: $val !important;
         padding-right: $val !important;
@@ -38,7 +37,6 @@ $sides: (
         margin-left: $val !important;
         margin-right: $val !important;
     }
-
 
     .py-#{$lev} {
         padding-top: $val !important;
@@ -49,7 +47,6 @@ $sides: (
         margin-bottom: $val !important;
     }
 
-
     @each $k, $s in $sides {
         .p#{$k}-#{$lev} {
             padding-#{$s}: $val !important;
@@ -59,4 +56,3 @@ $sides: (
         }
     }
 }
-

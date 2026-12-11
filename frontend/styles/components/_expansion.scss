@@ -1,7 +1,6 @@
-
 // EXPANSION BOX
-.exp-box{
-    --caret: "\f107";
+.exp-box {
+    --caret: '\f107';
 
     display: grid;
     grid-template-rows: min-content 0fr;
@@ -9,7 +8,7 @@
     transition: grid-template-rows 0.5s ease-out;
 
     //HEADER
-    .exp-header{
+    .exp-header {
         cursor: pointer;
         font-weight: bolder;
         padding: 0.5em;
@@ -28,7 +27,7 @@
     }
 
     //EXPANSION BODY
-    .exp-body{
+    .exp-body {
         overflow: hidden;
         padding: 0 0.5em;
         // margin-top: 0.5em;
@@ -40,6 +39,6 @@
 }
 
 .exp-box[data-show] {
-    --caret: "\f104";
+    --caret: '\f104';
     grid-template-rows: min-content 1fr;
 }
