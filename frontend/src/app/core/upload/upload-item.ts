@@ -8,7 +8,7 @@ export class UploadItem {
 		//crea un reader per leggere il file
 		const reader = new FileReader();
 
-		reader.onload = (e: Event) => {
+		reader.onload = (_e: Event) => {
 			// imposta il src dell'immagine (ammesso che lo sia)
 			const base64: string = reader.result as string;
 			this.src.set(base64);
@@ -65,13 +65,13 @@ export class UploadItem {
 	status = signal<"PENDING" | "SUCCESS" | "FAIL">(undefined);
 
 	// computed signal for the status
-	pending = computed(() => this.status() == "PENDING");
+	pending = computed(() => this.status() === "PENDING");
 
 	// computed signal for the status
-	completed = computed(() => this.status() == "SUCCESS");
+	completed = computed(() => this.status() === "SUCCESS");
 
 	// computed signal for the status
-	failed = computed(() => this.status() == "FAIL");
+	failed = computed(() => this.status() === "FAIL");
 
 	// onLoad pipe for the progress Subject
 	private onLoad = {

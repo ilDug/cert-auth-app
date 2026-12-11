@@ -1,6 +1,6 @@
 import { HttpClient, type HttpResponse } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import { map, type Observable, of, pipe, throwError } from "rxjs";
+import { map, type Observable, pipe } from "rxjs";
 
 @Injectable({
 	providedIn: "root",
@@ -13,7 +13,7 @@ export class PKIService {
 	private extractFilenameForBlob = pipe(
 		map((res: HttpResponse<Blob>) => {
 			const contentDisposition = res.headers.get("content-disposition");
-			const [match, filename] = contentDisposition.match(/filename="(.+)"/);
+			const [_match, filename] = contentDisposition.match(/filename="(.+)"/);
 			return { blob: res.body, filename: filename };
 		}),
 	);

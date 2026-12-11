@@ -35,13 +35,13 @@ export class FileDropDirective {
 	}
 
 	// azioni da eseguire al dragover
-	onDragOver(event: DragEvent) {
+	onDragOver(_event: DragEvent) {
 		this.isHover.set(true); // setta il flag di hover
 		return false; // prevent default
 	}
 
 	// azioni da eseguire al dragleave
-	onDragLeave(event: DragEvent) {
+	onDragLeave(_event: DragEvent) {
 		this.isHover.set(false); // resetta il flag di hover
 		return false; // prevent default
 	}
@@ -51,7 +51,7 @@ export class FileDropDirective {
 		const input: HTMLInputElement = document.createElement("input"); // crea un input
 		input.type = "file"; // setta il tipo di input
 
-		input.onchange = (e: Event) => {
+		input.onchange = (_e: Event) => {
 			// azioni da eseguire al cambio del valore dell'input
 			const file: File = input.files[0]; // recupera il file
 			this.#onAddFile(file); // aggiunge il file alla lista
@@ -64,7 +64,7 @@ export class FileDropDirective {
 		try {
 			const reader = new FileReader(); // crea un reader
 
-			reader.onload = (e: Event) => {
+			reader.onload = (_e: Event) => {
 				const content: string = reader.result as string; // recupera il contenuto del file
 				this.value.set(content); // setta il contenuto del file
 			};

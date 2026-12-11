@@ -7,14 +7,12 @@ import {
 import { Injectable, inject, signal } from "@angular/core";
 import {
 	catchError,
-	delay,
 	filter,
 	forkJoin,
 	map,
 	merge,
 	type Observable,
 	of,
-	tap,
 } from "rxjs";
 import { UploadItem } from "./upload-item";
 import type { UploadOptions } from "./upload-options.class";
@@ -96,7 +94,7 @@ export class UploadService {
 	/** intercetta gli eventi PROGRESS ed aggiorna il Subject progress dell' UploadSet */
 	protected handleProgressResponse =
 		(item: UploadItem) => (event: HttpEvent<any>) => {
-			if (event.type == HttpEventType.UploadProgress) {
+			if (event.type === HttpEventType.UploadProgress) {
 				// calculate the progress percentage
 				const percentDone = Math.round((100 * event.loaded) / event.total);
 				// pass the percentage into the progress-stream
@@ -111,7 +109,7 @@ export class UploadService {
 	// intercetta l'evento di risposta finale
 	protected handleFinalResponse =
 		(item: UploadItem) => (event: HttpEvent<any>) => {
-			if (event.type == HttpEventType.Response) {
+			if (event.type === HttpEventType.Response) {
 				const result = event.body;
 
 				/** se il file è caricato il server resituisce un codice 200 */
@@ -163,7 +161,7 @@ export class UploadService {
 			/** filtra solo gli eventi Response */
 			filter(
 				(event: HttpEvent<any>) =>
-					!!event && event.type == HttpEventType.Response,
+					!!event && event.type === HttpEventType.Response,
 			),
 
 			/** elabora le riposte di errore */

@@ -1,7 +1,7 @@
 import { CdkCopyToClipboard } from "@angular/cdk/clipboard";
 import { CommonModule } from "@angular/common";
 import { httpResource } from "@angular/common/http";
-import { Component, effect, inject, input, signal } from "@angular/core";
+import { Component, inject, input, signal } from "@angular/core";
 import { MatTooltip } from "@angular/material/tooltip";
 import { Router, RouterLink } from "@angular/router";
 import { type Certificate, CertificatesService } from "@app/core";

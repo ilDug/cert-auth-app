@@ -53,7 +53,7 @@ export class ImportRootComponent {
 			const _ = this.pki$
 				.uploadRoot(this.cert(), this.key(), fields.passphrase().value())
 				.pipe(
-					map((res) => undefined),
+					map((_res) => undefined),
 					catchError((err) =>
 						of({ kind: "serverError", message: `Server error: ${err}` }),
 					),

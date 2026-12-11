@@ -1,13 +1,6 @@
-import {
-	Directive,
-	effect,
-	inject,
-	input,
-	output,
-	signal,
-} from "@angular/core";
+import { Directive, inject, input, output, signal } from "@angular/core";
 import { UploadService } from "./upload.service";
-import { UploadOptions } from "./upload-options.class";
+import type { UploadOptions } from "./upload-options.class";
 
 @Directive({
 	selector: "[UploadArea]",
@@ -31,10 +24,6 @@ export class UploadAreaDirective {
 
 	//opzioni di caricamento
 	uploadOptions = input<Partial<UploadOptions>>({});
-	#optionsEffect = effect(
-		() =>
-			(this.#upload$.uploadOptions = new UploadOptions(this.uploadOptions())),
-	);
 
 	// indica se il mouse è sopra l'area di caricamento
 	isHover = signal<boolean>(false);
@@ -54,13 +43,13 @@ export class UploadAreaDirective {
 	}
 
 	// azioni da eseguire al dragover
-	onDragOver(event: DragEvent) {
+	onDragOver(_event: DragEvent) {
 		this.isHover.set(true); // setta il flag di hover
 		return false; // prevent default
 	}
 
 	// azioni da eseguire al dragleave
-	onDragLeave(event: DragEvent) {
+	onDragLeave(_event: DragEvent) {
 		this.isHover.set(false); // resetta il flag di hover
 		return false; // prevent default
 	}
@@ -70,7 +59,7 @@ export class UploadAreaDirective {
 		const input: HTMLInputElement = document.createElement("input"); // crea un input
 		input.type = "file"; // setta il tipo di input
 
-		input.onchange = (e: Event) => {
+		input.onchange = (_e: Event) => {
 			// azioni da eseguire al cambio del valore dell'input
 			const file: File = input.files[0]; // recupera il file
 			this.#onAddFile(file); // aggiunge il file alla lista

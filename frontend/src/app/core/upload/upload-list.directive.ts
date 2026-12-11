@@ -1,4 +1,4 @@
-import { computed, Directive, effect, inject, input } from "@angular/core";
+import { computed, Directive, inject, input } from "@angular/core";
 import { UploadService } from "./upload.service";
 
 @Directive({
@@ -21,9 +21,6 @@ export class UploadListDirective {
 
 	// the server endpoint for the upload
 	endpoint = input.required<string>();
-
-	// update the endpoint in the UploadService when the directive's endpoint input changes
-	#endpointEffect = effect(() => (this.#upload$.endpoint = this.endpoint()));
 
 	// add an item to the list of uploads in the UploadService
 	clear() {

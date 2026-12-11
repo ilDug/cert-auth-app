@@ -6,7 +6,6 @@ import { MatTooltip } from "@angular/material/tooltip";
 import { RouterLink } from "@angular/router";
 import { PKIService } from "@app/core";
 import type { PkiDetails } from "@app/core/interfaces";
-import { PemDownloadDirective } from "@app/core/pem-download.directive";
 import { NgxToastService } from "@ildug/ngx-toast";
 
 @Component({

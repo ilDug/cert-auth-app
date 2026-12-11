@@ -2,8 +2,8 @@ import { Component, inject } from "@angular/core";
 import { RouterModule } from "@angular/router";
 import { NgxConfirmDirective } from "@ildug/ngx-confirm";
 import { NgxToastModule, NgxToastService } from "@ildug/ngx-toast";
-import { delay, lastValueFrom, switchMap, tap } from "rxjs";
-import { CertificatesService, KeysService, PKIService } from "../core";
+import { delay, switchMap, tap } from "rxjs";
+import { PKIService } from "../core";
 import { ImportPkiComponent } from "./import-pki/import-pki.component";
 import { ImportRootComponent } from "./import-root/import-root.component";
 
