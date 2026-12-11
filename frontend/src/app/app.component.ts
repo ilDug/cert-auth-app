@@ -1,12 +1,12 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { ToastDirective } from '@ildug/ngx-toast';
-import { APP_VERSION } from './core/version';
+import { Component } from "@angular/core";
+import { RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
+import { ToastDirective } from "@ildug/ngx-toast";
+import { APP_VERSION } from "./core/version";
 
 @Component({
-    selector: 'app-root',
-    imports: [RouterOutlet, ToastDirective, RouterLink, RouterLinkActive],
-    template: `
+	selector: "app-root",
+	imports: [RouterOutlet, ToastDirective, RouterLink, RouterLinkActive],
+	template: `
         <header dagToast class="w-100" style="height: 2rem;"></header>
         <section id="main-container">
             <nav>
@@ -47,9 +47,9 @@ import { APP_VERSION } from './core/version';
             </div>
         </section>
     `,
-    styles: [],
+	styles: [],
 })
 export class AppComponent {
-    year = new Date().getFullYear();
-    version = APP_VERSION;
+	year = new Date().getFullYear();
+	version = APP_VERSION;
 }

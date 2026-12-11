@@ -81,15 +81,15 @@ When you drag a file over the area, the class `.drag-hover` and the attribute `h
 ```css
 .drop-area[hover],
 .drop-area.drag-hover {
-    background: var(--my-hover-bg-color);
+	background: var(--my-hover-bg-color);
 }
 ```
 
 - `UploadArea` [_directive_]: set the element as drop area where to load the files.
 - `[uploadOptions]` [_@Input, optional_]: Some options can be passed to check the behaviour of uploader.
-    - `validExtensions` [_string array_]: the allowed extensione. default: _["jpg", "jpeg", "png", "tiff", 'pdf']_
-    - `maxFileSize` [_number_]: the max size of each file in bytes.
-    - `maxFilesNum` [_number, default=1_]: How many file to upload.
+  - `validExtensions` [_string array_]: the allowed extensione. default: _["jpg", "jpeg", "png", "tiff", 'pdf']_
+  - `maxFileSize` [_number_]: the max size of each file in bytes.
+  - `maxFilesNum` [_number, default=1_]: How many file to upload.
 - `(error)` [_@Output, optional_]: Emits the error message when the file does not respect the rules defined in **[uploadOptions]**.
 
 ## NgxUploadList
@@ -200,5 +200,5 @@ There are some options to control the behavior of the upload process:
 
 - `removeAfterDelay` [_@Input_] : Number of milliseconds of delay that the service waits before removing each completed item. If it is `null`, the items won't be removed.
 - `waitAtTheEnd` [_@Input_] : You can choose the method to trigger the upload. All items are uploaded concurrently, but
-    - if `true`, the service emits the result after all requests are completed. This uses the **forkJoin** method.
-    - if `false` [default], the service emits the result as soon as a single item is completed. This uses the **merge** method.
+  - if `true`, the service emits the result after all requests are completed. This uses the **forkJoin** method.
+  - if `false` [default], the service emits the result as soon as a single item is completed. This uses the **merge** method.

@@ -5,7 +5,9 @@
         "ng": "ng",
         "start": "ng serve",
         "build": "ng build",
-        "watch": "ng build --watch --configuration development"
+        "watch": "ng build --watch --configuration development",
+        "format": "prettier -c --write .",
+        "lint": "biome check --write ./src"
     },
     "private": true,
     "packageManager": "npm@11.20.0",
@@ -29,9 +31,9 @@
         "@angular/build": "^22.3.0",
         "@angular/cli": "^22.3.0",
         "@angular/compiler-cli": "^22.3.2",
+        "@biomejs/biome": "2.6.10",
         "@eslint/css": "^2.0.1",
         "@eslint/js": "^10.0.1",
-        "eslint": "^10.16.0",
         "globals": "^17.15.0",
         "prettier": "^3.10.2",
         "typescript": "~6.0.3",
