@@ -1,17 +1,16 @@
-from fastapi import APIRouter, BackgroundTasks, HTTPException, UploadFile, Request
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse
 from icecream import ic
 
-from core import paths
 from core.paths import AppPaths
 from core.utils import cleanup_tmp_file
-from models import CertificateInputModel, RootPackage, PkiDetails
+from models import CertificateInputModel, PkiDetails, RootPackage
 from services.architect import Architect
 from services.builder import IntermediateCABuilder, RootCABuilder
 from services.importer import Importer
+from services.inspector import clear_inspector_cache, root_ca_input_model, scan_pki
 from services.pki import Pki
 from services.scaffolder import Scaffolder
-from services.inspector import scan_pki, clear_inspector_cache, root_ca_input_model
 
 router = APIRouter()
 

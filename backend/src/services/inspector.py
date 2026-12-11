@@ -1,12 +1,15 @@
 import datetime
 import subprocess
 from functools import lru_cache
+
 import aiofiles
 from cryptography import x509
 from fastapi import Request
 from icecream import ic
+
 from core.paths import PkiPaths
-from models import pki_exceptions, CertificateInputModel, RootCertificateInputModel
+from models import CertificateInputModel, pki_exceptions
+
 
 def clear_inspector_cache():
     """Svuota la cache dei risultati della verifica della PKI."""

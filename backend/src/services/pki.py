@@ -8,9 +8,10 @@ from typing import Literal
 
 import core.openssl as cmds
 from core.paths import PkiPaths
+from models import PkiDetails
 from services.handler import CertHandler
 from services.inspector import ca_details
-from models import PkiDetails
+
 
 class CertificateType(IntEnum):
     """Identifica i campi di una riga del database dei certificati."""

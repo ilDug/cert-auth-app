@@ -1,5 +1,7 @@
 from typing import Annotated
+
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
 
 class RootPackage(BaseModel):
     model_config = ConfigDict(validate_by_name=True, serialize_by_alias=True)

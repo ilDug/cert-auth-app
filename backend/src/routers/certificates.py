@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Body, HTTPException, Path, Query
 
 from core.paths import AppPaths, IssuesDir, IssuesType
-from models import LeafCertificateInputModel, PKIException, Certificate, CertificateInfo
+from models import Certificate, CertificateInfo, LeafCertificateInputModel, PKIException
 from services.handler import CertHandler
 from services.issuer import CertificateAuthority
 from services.pki import Pki

@@ -1,6 +1,5 @@
 from fastapi import HTTPException
 
-
 # PKI Error codes ranges:
 # 1000: General PKI errors
 # 2000: Root certificate errors
