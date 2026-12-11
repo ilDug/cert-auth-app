@@ -17,7 +17,7 @@
 </div>
 }
 
-<div class="upload-list" #list="UploadList" UploadList endpoint="/api/pki/import/archive">
+<div class="upload-list" #list="UploadList" UploadList endpoint="/api/pki/import">
     @for (item of list.items(); track $index) {
     <div class="grid-1 g-3 pos-relative mb-3 bg-gray-800 p-3 br-6">
         <i class="fa-2x fa-duotone fa-file-zipper"></i>

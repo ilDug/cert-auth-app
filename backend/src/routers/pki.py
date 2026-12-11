@@ -40,6 +40,7 @@ def download_root_ca(
 async def import_root_ca(input: RootPackage, paths: AppPaths) -> bool:
     importer = Importer(paths)
     await importer.import_root(**input.model_dump(by_alias=True))
+    clear_inspector_cache()
     return True
 
 
@@ -49,6 +50,7 @@ def install_pki(paths: AppPaths, input: CertificateInputModel) -> dict:
     Scaffolder(paths).cleanup().setup().db_files()
     Architect(paths).root_config(input)
     RootCABuilder(paths).build()
+    clear_inspector_cache()
     return {"PKI": "recreated", "Root": "generated", "CA": input.common_name}
 
 
@@ -57,6 +59,7 @@ def install_intermediate_ca(paths: AppPaths, input: CertificateInputModel):
     ic("Installing PKI intermediate", input)
     Architect(paths).intermediate_config(input)
     IntermediateCABuilder(paths).build()
+    clear_inspector_cache()
     return {"PKI": "recreated", "Intermediate": "generated", "CA": input.common_name}
 
 
@@ -90,6 +93,7 @@ async def import_pki(file: UploadFile, bt: BackgroundTasks, paths: AppPaths) -> 
 
     importer = Importer(paths)
     zip_path = await importer.replace_pki(file)
+    clear_inspector_cache()
     bt.add_task(cleanup_tmp_file, zip_path)
     return True
 
@@ -98,4 +102,5 @@ async def import_pki(file: UploadFile, bt: BackgroundTasks, paths: AppPaths) -> 
 def reset_pki(paths: AppPaths) -> bool:
     ic("Resetting PKI")
     Scaffolder(paths).cleanup()
+    clear_inspector_cache()
     return True

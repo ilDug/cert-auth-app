@@ -21,7 +21,7 @@ exclusions = [
         # esclude tutti gli endpoints relativi alla root CA
         ("/api/pki/root", "POST"),
         # esclude tutti gli endpoints relativi all'importazione della PKI
-        ("/api/pki/import/archive", "POST"),
+        ("/api/pki/import", "POST"),
         # esclude tutti gli endpoints relativi al reset della PKI
         ("/api/pki/reset", "DELETE"),
     ],
