@@ -1,6 +1,6 @@
 import { Component, inject, signal } from "@angular/core";
 import { MatProgressBarModule } from "@angular/material/progress-bar";
-import { UPLOAD_OPTIONS, UploadModule, UploadOptions, UploadService, defaultUploadOptionsProvider } from "@app/core";
+import { UPLOAD_OPTIONS, UploadModule, UploadService } from "@app/core";
 import { NgxToastService } from "@ildug/ngx-toast";
 
 @Component({

@@ -1,204 +1,180 @@
-# NGX-UPLOAD
+# UploadModule
 
-upload file to server, using angular v18.
+`UploadModule` exports standalone directives for selecting files, managing an
+upload list and sending files to a server. The directives can also be imported
+individually from `@app/core`.
 
-## Installation
+## Setup
 
-Install the package `@ildug/ngx-upload` via **npm**:
+Import `UploadModule` in a standalone component and provide both `UploadService`
+and `UPLOAD_OPTIONS`. Provide the service separately for each independent upload
+list: directives sharing the same service instance share its list. The endpoint
+is supplied to `uploadStart`, not to the service or list.
 
-```shell
-npm install @ildug/ngx-upload --save
-```
-
-This command downloads and installs the package and its dependencies into your project.
-
-Once the installation is complete, you can start using `@ildug/ngx-upload `in your project.
-
-Please note that you may need to configure and import the package according to its documentation to ensure it works properly in your application.
-
-## Add the module to Component
-
-This module can be used in standalone Angular components.
-It provides the necessary functionality and dependencies for the component to work independently.
-
-Usage:
-
-1. Import this module in the component's module file.
-2. Add the module to the `imports` array of the component's module.
-3. Use the component in your template by adding its selectors.
-4. Add the service to `providers` list. Each component must specify an instance of `NgxUploadService`, allowing you to add more than one (with different endpoints).
-
-Example:
+The application must provide `HttpClient`. Upload progress events require the XHR
+backend, configured with `provideHttpClient(withXhr())`; this application already
+does so in `app.config.ts`.
 
 ```typescript
-import { NgxUploadModule, NgxUploadOptions, NgxUploadService } from '@ildug/ngx-upload';
+import { Component, signal } from "@angular/core";
+import { UPLOAD_OPTIONS, UploadModule, UploadService } from "@app/core";
 
 @Component({
-  ...
-  imports: [
-    NgxUploadModule
-  ],
+  selector: "app-upload-example",
+  imports: [UploadModule],
   providers: [
-    NgxUploadService
-  ]
-  ...
-})
-export class MyComponent {
-    ...
-
-    uploadOptions: UploadOptions = new UploadOptions({
+    UploadService,
+    {
+      provide: UPLOAD_OPTIONS,
+      useValue: {
         validExtensions: ["zip"],
         maxFileSize: 4000000,
-        maxFilesNum: 2
-    })
+        maxFilesNum: 1,
+        prefix: "",
+      },
+    },
+  ],
+  template: `
+    <div UploadArea (add)="onAdd($event)" (error)="onError($event)">
+      Drop a PKI archive or select a file
+    </div>
 
-    ...
+    <div UploadList #list="UploadList">
+      @for (item of list.items(); track item) {
+        <div>
+          <span>{{ item.filename() }} ({{ item.size() }} kB)</span>
+          <span>Progress: {{ item.progress() }}%</span>
+          @if (item.failed()) {
+            <span>{{ item.error() }}</span>
+          }
+          @if (item.completed()) {
+            <span>Upload complete</span>
+          }
+          <button type="button" [uploadRemoveItem]="item"
+            [attr.aria-label]="'Remove ' + item.filename()">Remove</button>
+        </div>
+      }
+    </div>
+
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+
+    <button type="button" uploadClear [disabled]="list.empty()">Clear</button>
+    <button type="button" uploadStart="/api/pki/import"
+      [removeAfterDelay]="5000" [waitAtTheEnd]="false"
+      [disabled]="list.empty()" (load)="onLoad($event)"
+      (fail)="onError($event)" (complete)="onComplete()">Upload</button>
+  `,
+})
+export class UploadExampleComponent {
+  error = signal<string | null>(null);
+
+  onAdd(file: File) {
+    console.log("File added", file);
+    this.error.set(null);
+  }
+
+  onLoad(response: unknown) {
+    console.log("Upload response", response);
+  }
+
+  onError(message: string) {
+    this.error.set(message);
+  }
+
+  onComplete() {
+    console.log("Upload complete");
+  }
 }
 ```
 
+### Options
+
+Alternatively, include `defaultUploadOptionsProvider` alongside `UploadService`
+to use `DEFAULT_UPLOAD_OPTIONS`. Custom options replace the defaults; they are
+not merged. Although the `UploadOptions` interface marks its fields optional,
+provide all fields when customizing the options:
+
+| Option | Default | Behavior |
+| --- | --- | --- |
+| `validExtensions` | `["jpg", "jpeg", "png", "tiff", "pdf"]` | Allowed filename extensions without the dot, matched case-insensitively. |
+| `maxFileSize` | `3000000` | Maximum size of each file in bytes. |
+| `maxFilesNum` | `1` | Maximum number of items in the list. The file picker allows multiple selection when greater than one. |
+| `prefix` | `""` | Prefix added to the filename sent to the server. |
+
+Options are injected through `UPLOAD_OPTIONS`; `[uploadOptions]` is not an
+input. The directive uses `validExtensions` for the file picker's `accept`
+attribute, and the service validates extensions, size and list capacity when
+files are added.
+
 ## Directives
 
-### NgxUploadArea
+### `UploadArea`
 
-Add the directive `UploadArea` into html template.
-
-```html
-<div
-    class="drop-area t-center grid-1"
-    UploadArea
-    [uploadOptions]="myOptions"
-    (error)="onError($event)"
->
-    <p class="t-main">drop pki archive (or click to select)</p>
-</div>
-```
-
-This area can be used to load files.
-It can be dropped or selected with **file manager** , by clicking the area.
-
-When you drag a file over the area, the class `.drag-hover` and the attribute `hover` will be automatically added. Both are removed when the drag leaves the area or the file is dropped.
+Add `UploadArea` to an element to accept dropped files or open the file picker
+with a click, Enter or Space. The directive adds button semantics and keyboard
+focus. During a drag it adds the `drag-hover` class and `hover` attribute, and
+removes them on drag leave or drop.
 
 ```css
 .drop-area[hover],
 .drop-area.drag-hover {
-	background: var(--my-hover-bg-color);
+  background: var(--my-hover-bg-color);
 }
 ```
 
-- `UploadArea` [_directive_]: set the element as drop area where to load the files.
-- `[uploadOptions]` [_@Input, optional_]: Some options can be passed to check the behaviour of uploader.
-  - `validExtensions` [_string array_]: the allowed extensione. default: _["jpg", "jpeg", "png", "tiff", 'pdf']_
-  - `maxFileSize` [_number_]: the max size of each file in bytes.
-  - `maxFilesNum` [_number, default=1_]: How many file to upload.
-- `(error)` [_@Output, optional_]: Emits the error message when the file does not respect the rules defined in **[uploadOptions]**.
+- `(add)` emits each `File` successfully added to the list.
+- `(error)` emits a validation error message for a rejected file.
 
-## NgxUploadList
+### `UploadList`
 
-Add the directive `UploadArea` into html template.
+Use `UploadList` and `#list="UploadList"` to access the shared list:
 
-```html
-<div class="upload-list" #myList="UploadList" UploadList endpoint="/api/pki/import/archive">
-    @for (item of myList.items(); track $index) { ... item element ... }
-</div>
-```
+- `items()` returns the `UploadItem[]`.
+- `length()` returns the number of items.
+- `empty()` is true when the list is empty.
+- `clear()` removes all items and cancels their ongoing uploads.
 
-- `UploadList` [_directive_]: set the directive to element. define also the template variable #myList.
-- `endpoint` [_@Input_]: set the directive to element. define also the template variable #myList.
-- `clear()` [_method_]: clear the list of items.
-- `items` [_property, Signal\<item[]>_]: the list of items to iterate.
-- `length` [_property, Signal\<number>_]: number of items in the list.
-- `empty` [_property, Signal\<boolean>_]: true if the list is empty.
+Each `UploadItem` exposes signals:
 
-### UploadItem properties
+| Signal | Value |
+| --- | --- |
+| `file()` | Original `File`. |
+| `filename()` | Original filename trimmed and with whitespace replaced by hyphens, preceded by the configured prefix. |
+| `size()` | File size in decimal kB, rounded to the nearest integer. |
+| `src()` | Data URL after the file is read, otherwise `undefined`. |
+| `base64()` | Base64 content after the file is read, otherwise `undefined`. |
+| `text()` | Decoded UTF-8 text, `""` before reading, or `"BINARY FILE"` when content cannot be interpreted as text. |
+| `progress()` | Upload progress percentage. |
+| `error()` | Read or upload error message, otherwise `undefined`. |
+| `status()` | Initially `null`, then `"PENDING"`, `"SUCCESS"` or `"FAIL"`. |
+| `pending()`, `completed()`, `failed()` | Booleans derived from `status()`. |
 
-- `filename` [_Signal\<string>_] : the original file name
-- `size` [_Signal\<number>_]: the file size in kB
-- `src` [_Signal\<base64 string>_]: a base64 string to be used if image thumbnail
-- `progress` [_Signal\<number>_]: the percentage of loading
-- `text` [_Signal\<string>_]: the content of file as text (binary file throws error)
-- `error` [_Signal\<string>_]: the error message returned from server
-- `status` [_Signal\<"PENDING" | "SUCCESS" | "FAIL">_] : the loading status
-- `pending` [_Signal\<boolean>_] : boolean that refers to status property
-- `completed` [_Signal\<boolean>_] : boolean that refers to status property
-- `failed` [_Signal\<boolean>_] : boolean that refers to status property
+### `uploadRemoveItem` and `uploadClear`
 
-```html
-<div class="grid-1 g-3 pos-relative mb-3 bg-gray p-3 br-6">
-    <i class="fa-2x fa-duotone fa-file"></i>
+`[uploadRemoveItem]="item"` removes that item. `uploadClear` removes all items.
+Both cancel ongoing requests for the removed items. Use buttons for keyboard
+accessibility, as shown above.
 
-    <span>{{ item.filename() }}</span>
-    <span>{{ item.size() }} kB</span>
+### `uploadStart`
 
-    <div class="flex g-3">
-        @switch (item.status()) { @case("SUCCESS") {
-        <i class="fa-lg fa-regular fa-check t-goal"></i>
-        } @case("PENDING") {
-        <i class="fa-lg fa-regular fa-sync t-charm fa-spin"></i>
-        } @case("FAIL") {
-        <i class="fa-lg fa-regular fa-exclamation-triangle t-warn"></i>
-        } }
-        <mat-progress-bar mode="determinate" [value]="item.progress()"></mat-progress-bar>
-    </div>
+`uploadStart` requires an endpoint, for example
+`uploadStart="/api/pki/import"` or `[uploadStart]="endpoint"`. Clicking it
+uploads all items that are neither completed nor already pending, concurrently.
+Each file is sent in a separate `POST` request as `FormData` under the `file`
+field. Failed items can be retried; completed items are skipped.
 
-    <span class="t-error">{{ item.failed() ? item.error() : "" }}</span>
+- `(load)` emits each response body when `waitAtTheEnd` is `false` (the default).
+  When `true`, it emits an array of response bodies after all requests finish,
+  excluding cancelled requests.
+- `(fail)` emits an error message if an upload fails.
+- `(complete)` emits without a value when the operation completes without error
+  and at least one response was received. It does not fire for an empty list or
+  when every request is cancelled.
+- `[removeAfterDelay]` optionally removes successfully completed items after
+  the given number of milliseconds following completion. The default `null`
+  leaves them in the list.
 
-    @if (item.completed()) {
-    <span class="t-main">{{"Caricamento completato" }}</span>
-    }
-
-    <span class="pos-absolute" style="right: 1rem; top: 1rem" [uploadRemoveItem]="item">
-        <i class="fa-solid fa-circle-xmark t-error"></i>
-    </span>
-</div>
-```
-
-## NgxUploadRemoveDirective
-
-Use this directive to remove an item from the list, passing the reference of item to it.
-
-```html
-<span [uploadRemoveItem]="item">
-    <i class="fa-solid fa-circle-xmark t-error"></i>
-</span>
-```
-
-## NgxUploadClearDirective
-
-This directive clear the entire list of item.
-
-```html
-@if(!list.empty()){
-<button class="btn btn-error mr-3" uploadClear>
-    <i class="fa-sharp fa-solid fa-circle-xmark me-2"></i>Clear
-</button>
-}
-```
-
-## NgxUploadStartDirective
-
-To initiate the upload of all items through the service, add this directive to trigger the upload process.
-
-The result of the upload is emitted by the `load` output, and any error messages are emitted by the `fail` output.
-
-Once the upload is completed, the result is emitted by the `complete` output.
-
-```html
-<button
-    class="btn btn-main"
-    uploadStart
-    [removeAfterDelay]="2000"
-    [waitAtTheEnd]="false"
-    (complete)="onComplete()"
-    (load)="onLoad($event)"
-    (fail)="onError($event)"
->
-    <i class="fa-light fa-file-arrow-up me-2"></i>Import PKI
-</button>
-```
-
-There are some options to control the behavior of the upload process:
-
-- `removeAfterDelay` [_@Input_] : Number of milliseconds of delay that the service waits before removing each completed item. If it is `null`, the items won't be removed.
-- `waitAtTheEnd` [_@Input_] : You can choose the method to trigger the upload. All items are uploaded concurrently, but
-  - if `true`, the service emits the result after all requests are completed. This uses the **forkJoin** method.
-  - if `false` [default], the service emits the result as soon as a single item is completed. This uses the **merge** method.
+If an upload fails, the combined operation errors and the remaining requests
+are unsubscribed. Clearing or removing items also cancels their requests.
