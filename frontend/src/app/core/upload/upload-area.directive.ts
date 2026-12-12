@@ -1,6 +1,6 @@
-import { Directive, inject, input, output, signal } from "@angular/core";
+import { Directive, inject, output, signal } from "@angular/core";
 import { UploadService } from "./upload.service";
-import { UPLOAD_OPTIONS, UploadOptions } from "./upload-options";
+import { UPLOAD_OPTIONS } from "./upload-options";
 
 @Directive({
 	selector: "[UploadArea]",
@@ -19,9 +19,8 @@ import { UPLOAD_OPTIONS, UploadOptions } from "./upload-options";
 	},
 })
 export class UploadAreaDirective {
-
-    // opzioni di caricamento
-    config = inject(UPLOAD_OPTIONS)
+	// opzioni di caricamento
+	config = inject(UPLOAD_OPTIONS);
 
 	// emette il file aggiunto
 	add = output<File>();
@@ -62,8 +61,8 @@ export class UploadAreaDirective {
 		event?.preventDefault();
 		const input: HTMLInputElement = document.createElement("input"); // crea un input
 		input.type = "file"; // setta il tipo di input
-        input.multiple = this.config.maxFilesNum > 1;
-        input.accept = this.config.validExtensions.map((ext) => `.${ext}`).join(",");
+		input.multiple = this.config.maxFilesNum > 1;
+		input.accept = this.config.validExtensions.map((ext) => `.${ext}`).join(",");
 
 		input.onchange = (_e: Event) => {
 			// azioni da eseguire al cambio del valore dell'input
@@ -75,7 +74,7 @@ export class UploadAreaDirective {
 	// azioni da eseguire all'aggiunta di un file
 	#onAddFile(file: File) {
 		try {
-            this.#upload$.addFileToList(file); // aggiunge il file alla lista
+			this.#upload$.addFileToList(file); // aggiunge il file alla lista
 			this.add.emit(file); // emette il file
 		} catch (e: unknown) {
 			if (!(e instanceof Error)) throw e;

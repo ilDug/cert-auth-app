@@ -1,4 +1,4 @@
-import { computed, Directive, inject, input, type Signal } from "@angular/core";
+import { computed, Directive, inject, type Signal } from "@angular/core";
 import { UploadService } from "./upload.service";
 import type { UploadItem } from "./upload-item";
 
@@ -18,7 +18,6 @@ export class UploadListDirective {
 
 	// true if the list is empty
 	empty: Signal<boolean> = computed(() => this.length() === 0);
-
 
 	// add an item to the list of uploads in the UploadService
 	clear() {

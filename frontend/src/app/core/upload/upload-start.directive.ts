@@ -1,7 +1,7 @@
 import { DestroyRef, Directive, inject, input, output } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { finalize } from "rxjs";
-import { UploadService, getUploadErrorMessage } from "./upload.service";
+import { getUploadErrorMessage, UploadService } from "./upload.service";
 
 @Directive({
 	selector: "[uploadStart]",
@@ -16,7 +16,7 @@ export class UploadStartDirective {
 	#running = false;
 	#timers = new Set<ReturnType<typeof setTimeout>>();
 
-    endpoint = input.required<string>({ alias: "uploadStart" });
+	endpoint = input.required<string>({ alias: "uploadStart" });
 	load = output<unknown>();
 	complete = output();
 	fail = output<string>();
@@ -35,7 +35,7 @@ export class UploadStartDirective {
 		this.#running = true;
 		let receivedResponse = false;
 		this.#upload
-            .uploadAll(this.endpoint(), this.waitAtTheEnd())
+			.uploadAll(this.endpoint(), this.waitAtTheEnd())
 			.pipe(
 				takeUntilDestroyed(this.#destroyRef),
 				finalize(() => {
@@ -47,7 +47,7 @@ export class UploadStartDirective {
 					receivedResponse = true;
 					this.load.emit(res);
 				},
-                error: (err: unknown) => this.fail.emit(getUploadErrorMessage(err)),
+				error: (err: unknown) => this.fail.emit(getUploadErrorMessage(err)),
 				complete: () => {
 					if (this.#destroyRef.destroyed || !receivedResponse) return;
 					this.complete.emit();

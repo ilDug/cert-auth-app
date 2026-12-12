@@ -20,21 +20,21 @@ import { Component, signal } from "@angular/core";
 import { UPLOAD_OPTIONS, UploadModule, UploadService } from "@app/core";
 
 @Component({
-  selector: "app-upload-example",
-  imports: [UploadModule],
-  providers: [
-    UploadService,
-    {
-      provide: UPLOAD_OPTIONS,
-      useValue: {
-        validExtensions: ["zip"],
-        maxFileSize: 4000000,
-        maxFilesNum: 1,
-        prefix: "",
-      },
-    },
-  ],
-  template: `
+	selector: "app-upload-example",
+	imports: [UploadModule],
+	providers: [
+		UploadService,
+		{
+			provide: UPLOAD_OPTIONS,
+			useValue: {
+				validExtensions: ["zip"],
+				maxFileSize: 4000000,
+				maxFilesNum: 1,
+				prefix: "",
+			},
+		},
+	],
+	template: `
     <div UploadArea (add)="onAdd($event)" (error)="onError($event)">
       Drop a PKI archive or select a file
     </div>
@@ -68,24 +68,24 @@ import { UPLOAD_OPTIONS, UploadModule, UploadService } from "@app/core";
   `,
 })
 export class UploadExampleComponent {
-  error = signal<string | null>(null);
+	error = signal<string | null>(null);
 
-  onAdd(file: File) {
-    console.log("File added", file);
-    this.error.set(null);
-  }
+	onAdd(file: File) {
+		console.log("File added", file);
+		this.error.set(null);
+	}
 
-  onLoad(response: unknown) {
-    console.log("Upload response", response);
-  }
+	onLoad(response: unknown) {
+		console.log("Upload response", response);
+	}
 
-  onError(message: string) {
-    this.error.set(message);
-  }
+	onError(message: string) {
+		this.error.set(message);
+	}
 
-  onComplete() {
-    console.log("Upload complete");
-  }
+	onComplete() {
+		console.log("Upload complete");
+	}
 }
 ```
 
@@ -96,12 +96,12 @@ to use `DEFAULT_UPLOAD_OPTIONS`. Custom options replace the defaults; they are
 not merged. Although the `UploadOptions` interface marks its fields optional,
 provide all fields when customizing the options:
 
-| Option | Default | Behavior |
-| --- | --- | --- |
-| `validExtensions` | `["jpg", "jpeg", "png", "tiff", "pdf"]` | Allowed filename extensions without the dot, matched case-insensitively. |
-| `maxFileSize` | `3000000` | Maximum size of each file in bytes. |
-| `maxFilesNum` | `1` | Maximum number of items in the list. The file picker allows multiple selection when greater than one. |
-| `prefix` | `""` | Prefix added to the filename sent to the server. |
+| Option            | Default                                 | Behavior                                                                                              |
+| ----------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `validExtensions` | `["jpg", "jpeg", "png", "tiff", "pdf"]` | Allowed filename extensions without the dot, matched case-insensitively.                              |
+| `maxFileSize`     | `3000000`                               | Maximum size of each file in bytes.                                                                   |
+| `maxFilesNum`     | `1`                                     | Maximum number of items in the list. The file picker allows multiple selection when greater than one. |
+| `prefix`          | `""`                                    | Prefix added to the filename sent to the server.                                                      |
 
 Options are injected through `UPLOAD_OPTIONS`; `[uploadOptions]` is not an
 input. The directive uses `validExtensions` for the file picker's `accept`
@@ -120,7 +120,7 @@ removes them on drag leave or drop.
 ```css
 .drop-area[hover],
 .drop-area.drag-hover {
-  background: var(--my-hover-bg-color);
+	background: var(--my-hover-bg-color);
 }
 ```
 
@@ -138,18 +138,18 @@ Use `UploadList` and `#list="UploadList"` to access the shared list:
 
 Each `UploadItem` exposes signals:
 
-| Signal | Value |
-| --- | --- |
-| `file()` | Original `File`. |
-| `filename()` | Original filename trimmed and with whitespace replaced by hyphens, preceded by the configured prefix. |
-| `size()` | File size in decimal kB, rounded to the nearest integer. |
-| `src()` | Data URL after the file is read, otherwise `undefined`. |
-| `base64()` | Base64 content after the file is read, otherwise `undefined`. |
-| `text()` | Decoded UTF-8 text, `""` before reading, or `"BINARY FILE"` when content cannot be interpreted as text. |
-| `progress()` | Upload progress percentage. |
-| `error()` | Read or upload error message, otherwise `undefined`. |
-| `status()` | Initially `null`, then `"PENDING"`, `"SUCCESS"` or `"FAIL"`. |
-| `pending()`, `completed()`, `failed()` | Booleans derived from `status()`. |
+| Signal                                 | Value                                                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `file()`                               | Original `File`.                                                                                        |
+| `filename()`                           | Original filename trimmed and with whitespace replaced by hyphens, preceded by the configured prefix.   |
+| `size()`                               | File size in decimal kB, rounded to the nearest integer.                                                |
+| `src()`                                | Data URL after the file is read, otherwise `undefined`.                                                 |
+| `base64()`                             | Base64 content after the file is read, otherwise `undefined`.                                           |
+| `text()`                               | Decoded UTF-8 text, `""` before reading, or `"BINARY FILE"` when content cannot be interpreted as text. |
+| `progress()`                           | Upload progress percentage.                                                                             |
+| `error()`                              | Read or upload error message, otherwise `undefined`.                                                    |
+| `status()`                             | Initially `null`, then `"PENDING"`, `"SUCCESS"` or `"FAIL"`.                                            |
+| `pending()`, `completed()`, `failed()` | Booleans derived from `status()`.                                                                       |
 
 ### `uploadRemoveItem` and `uploadClear`
 
