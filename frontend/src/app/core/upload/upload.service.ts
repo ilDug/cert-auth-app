@@ -1,19 +1,22 @@
 import { HttpClient, HttpErrorResponse, HttpEventType } from "@angular/common/http";
 import { inject, type OnDestroy, Service, signal } from "@angular/core";
+import { UPLOAD_OPTIONS } from "./upload-options";
 import { catchError, defaultIfEmpty, defer, filter, finalize, forkJoin, map, merge, type Observable, takeUntil, tap, throwError } from "rxjs";
 import { UploadItem } from "./upload-item";
-import { UploadOptions } from "./upload-options.class";
 
 @Service()
 export class UploadService implements OnDestroy {
     #http = inject(HttpClient);
 
-    endpoint = signal<string | null>(null);
-    items = signal<UploadItem[]>([]);
-    uploadOptions = new UploadOptions({});
+    uploadOptions = inject(UPLOAD_OPTIONS);
 
-    addFileToList(file: File, options: Partial<UploadOptions> = this.uploadOptions) {
-        const config = new UploadOptions(options);
+    /** The list of files to be uploaded. */
+    items = signal<UploadItem[]>([]);
+
+    /** Adds a file to the upload list after validating it against the upload options. */
+    addFileToList(file: File) {
+        const config = this.uploadOptions;
+
         if (this.items().length >= config.maxFilesNum) {
             throw new Error("UploadService: max number of files reached");
         }
@@ -29,14 +32,16 @@ export class UploadService implements OnDestroy {
         this.items.update((items) => [...items, new UploadItem(file, config.prefix)]);
     }
 
+    /** removes a file from the upload list and unsubscribes from it to cancel any ongoing upload */
     removeFileFromList(item: UploadItem) {
         if (!this.items().includes(item)) return;
-        item.unsubscribe();
+        item.abortUploadProcess();
         this.items.update((items) => items.filter((current) => current !== item));
     }
 
+    /** Clears the upload list and unsubscribes from all items. */
     clearItemList() {
-        for (const item of this.items()) item.unsubscribe();
+        for (const item of this.items()) item.abortUploadProcess();
         this.items.set([]);
     }
 
@@ -44,13 +49,13 @@ export class UploadService implements OnDestroy {
         this.clearItemList();
     }
 
-    uploadItem(item: UploadItem): Observable<unknown> {
+    uploadItem(item: UploadItem, endpoint: string): Observable<unknown> {
+        if (!endpoint) throw new Error("UploadService: endpoint not set");
+
         return defer(() => {
-            const endpoint = this.endpoint();
-            if (!endpoint) throw new Error("UploadService: endpoint not set");
             if (item.pending()) throw new Error("UploadService: file already uploading");
 
-            item.start();
+            item.initializeUpload();
             const formData = new FormData();
             formData.append("file", item.file(), item.filename());
 
@@ -73,7 +78,7 @@ export class UploadService implements OnDestroy {
                     map((event) => event.body),
                     catchError((error: unknown) => {
                         item.status.set("FAIL");
-                        item.error.set(uploadErrorMessage(error));
+                        item.error.set(getUploadErrorMessage(error));
                         return throwError(() => error);
                     }),
                     takeUntil(item.cancelled$),
@@ -84,11 +89,13 @@ export class UploadService implements OnDestroy {
         });
     }
 
-    uploadAll(waitAtTheEnd = false): Observable<unknown> {
+    uploadAll(endpoint: string, waitAtTheEnd = false): Observable<unknown> {
+        if (!endpoint) throw new Error("UploadService: endpoint not set");
+
         return defer(() => {
             const requests = this.items()
                 .filter((item) => !item.completed() && !item.pending())
-                .map((item) => this.uploadItem(item));
+                .map((item) => this.uploadItem(item, endpoint));
             if (!waitAtTheEnd) return merge(...requests);
 
             const cancelled = Symbol("cancelled");
@@ -102,7 +109,7 @@ export class UploadService implements OnDestroy {
     }
 }
 
-export function uploadErrorMessage(error: unknown): string {
+export function getUploadErrorMessage(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
         const body: unknown = error.error;
         if (typeof body === "string" && body) return body;

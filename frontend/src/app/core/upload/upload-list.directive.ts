@@ -19,8 +19,6 @@ export class UploadListDirective {
 	// true if the list is empty
 	empty: Signal<boolean> = computed(() => this.length() === 0);
 
-	// the server endpoint for the upload
-	endpoint = input.required<string>();
 
 	// add an item to the list of uploads in the UploadService
 	clear() {

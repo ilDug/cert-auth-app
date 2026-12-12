@@ -4,6 +4,6 @@ export * from "./upload-area.directive";
 export * from "./upload-clear.directive";
 export * from "./upload-item";
 export * from "./upload-list.directive";
-export * from "./upload-options.class";
+export * from "./upload-options";
 export * from "./upload-remove.directive";
 export * from "./upload-start.directive";

@@ -6,10 +6,10 @@ export class UploadItem {
 	private readonly reader = new FileReader();
 
 	// Subject per annullare l'upload
-	private readonly cancel = new Subject<void>();
+    private readonly abortEmitter = new Subject<void>();
 
 	// Observable per notificare quando l'upload è stato annullato
-	readonly cancelled$ = this.cancel.asObservable();
+    readonly cancelled$ = this.abortEmitter.asObservable();
 
 	// File associato all'upload
 	readonly file: Signal<File>;
@@ -73,17 +73,17 @@ export class UploadItem {
 		this.reader.readAsDataURL(file);
 	}
 
-	// Inizia l'upload impostando lo stato su PENDING e azzerando errori e progresso
-	start() {
+    /** Inizia l'upload impostando lo stato su PENDING e azzerando errori e progresso */
+    initializeUpload() {
 		this.error.set(undefined);
 		this.progress.set(0);
 		this.status.set("PENDING");
 	}
 
-	// Annulla l'upload in corso e pulisce le risorse
-	unsubscribe() {
-		this.cancel.next();
-		this.cancel.complete();
+    /** Annulla l'upload in corso e pulisce le risorse */
+    abortUploadProcess() {
+        this.abortEmitter.next();
+        this.abortEmitter.complete();
 		if (this.reader.readyState === FileReader.LOADING) this.reader.abort();
 	}
 }

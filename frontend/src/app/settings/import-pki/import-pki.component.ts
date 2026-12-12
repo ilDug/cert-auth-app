@@ -1,37 +1,44 @@
 import { Component, inject, signal } from "@angular/core";
 import { MatProgressBarModule } from "@angular/material/progress-bar";
-import { UploadModule, UploadOptions, UploadService } from "@app/core";
+import { UPLOAD_OPTIONS, UploadModule, UploadOptions, UploadService, defaultUploadOptionsProvider } from "@app/core";
 import { NgxToastService } from "@ildug/ngx-toast";
 
 @Component({
-	selector: "ca-import-pki",
-	imports: [UploadModule, MatProgressBarModule],
-	templateUrl: "./import-pki.component.html",
-	styles: ``,
-	providers: [UploadService],
+    selector: "ca-import-pki",
+    imports: [UploadModule, MatProgressBarModule],
+    templateUrl: "./import-pki.component.html",
+    styles: ``,
+    providers: [
+        UploadService,
+        {
+            provide: UPLOAD_OPTIONS, useValue: {
+                validExtensions: ["zip"],
+                maxFileSize: 4000000,
+                maxFilesNum: 1,
+                prefix: ""
+            }
+        }],
 })
 export class ImportPkiComponent {
-	private toast = inject(NgxToastService);
+    private toast = inject(NgxToastService);
 
-	uploadOptions: UploadOptions = new UploadOptions({
-		validExtensions: ["zip"],
-		maxFileSize: 4000000,
-		maxFilesNum: 1,
-	});
+    error = signal<string>(null);
 
-	error = signal<string>(null);
+    onAdd(e: Event) {
+        console.log("File added", e);
+    }
 
-	onError(e) {
-		this.error.set(e);
-		setTimeout(() => this.error.set(null), 5000);
-	}
+    onError(e: string) {
+        this.error.set(e);
+        setTimeout(() => this.error.set(null), 5000);
+    }
 
-	onLoad(e) {
-		console.log(e);
-	}
+    onLoad(e: Event) {
+        console.log(e);
+    }
 
-	onComplete(e) {
-		console.log("Upload complete", e);
-		this.toast.info("Upload complete", 5000);
-	}
+    onComplete(e: Event) {
+        console.log("Upload complete", e);
+        this.toast.info("Upload complete", 5000);
+    }
 }
