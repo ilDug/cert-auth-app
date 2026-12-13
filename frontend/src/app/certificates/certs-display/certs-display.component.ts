@@ -4,13 +4,13 @@ import { httpResource } from "@angular/common/http";
 import { Component, inject, input, signal } from "@angular/core";
 import { MatTooltip } from "@angular/material/tooltip";
 import { Router, RouterLink } from "@angular/router";
-import { type Certificate, CertificatesService } from "@app/core";
+import { type Certificate, CertificatesService, Loader } from "@app/core";
 import { PemDownloadDirective } from "@app/core/pem-download.directive";
 import { NgxConfirmDirective } from "@ildug/ngx-confirm";
 
 @Component({
 	selector: "ca-certs-display",
-	imports: [CommonModule, CdkCopyToClipboard, MatTooltip, PemDownloadDirective, RouterLink, NgxConfirmDirective],
+    imports: [CommonModule, CdkCopyToClipboard, MatTooltip, PemDownloadDirective, RouterLink, NgxConfirmDirective, Loader],
 	templateUrl: "./certs-display.component.html",
 	styles: `
         .description {

@@ -1,5 +1,5 @@
 @if (certs$.PENDING()) {
-    <p>Loading certificates...</p>
+    <ca-loader />
 } @else if (certs$.ERROR()) {
     <p class="t-error">Error loading certificates.: {{ certs$.ERROR() }}</p>
 } @else {

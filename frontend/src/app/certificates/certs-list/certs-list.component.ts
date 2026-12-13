@@ -1,11 +1,11 @@
 import { CommonModule, DatePipe } from "@angular/common";
 import { Component, inject } from "@angular/core";
 import { RouterModule } from "@angular/router";
-import { CertificatesService } from "../../core";
+import { CertificatesService, Loader } from "@app/core";
 
 @Component({
 	selector: "ca-certs-list",
-	imports: [CommonModule, RouterModule, DatePipe],
+    imports: [CommonModule, RouterModule, DatePipe, Loader],
 	templateUrl: "./certs-list.component.html",
 	styles: ``,
 })
