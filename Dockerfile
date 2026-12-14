@@ -34,6 +34,7 @@ COPY --from=frontend-builder /frontend/dist/ca/browser /app/browser
 RUN echo "API_VERSION = '$API_VERSION'" > app/core/version.py
 
 ENV SECURITY_TOKEN=NOT_SET
+ENV MODE=production
 
 VOLUME ["/app/PKI"]
 EXPOSE 8000

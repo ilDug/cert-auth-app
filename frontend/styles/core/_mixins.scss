@@ -1,6 +1,6 @@
-@use "sass:map";
-@use "sass:list";
-@use "breakpoints" as *;
+@use 'sass:map';
+@use 'sass:list';
+@use 'breakpoints' as *;
 
 @mixin media-up($val) {
     $min: map.get($bp, $val);
@@ -21,7 +21,7 @@
 
 @mixin media-only($val) {
     $min: map.get($bp, $val);
-    $keys: map-keys($bp);
+    $keys: map.keys($bp);
     $i: list.index($keys, $val);
 
     @if list.length($keys) > $i {
@@ -63,7 +63,7 @@
     }
 
     &::before {
-        content: "";
+        content: '';
         background-image: url(#{$url});
         background-size: cover;
         background-repeat: no-repeat;
@@ -87,7 +87,7 @@
 
     &::after,
     &::before {
-        content: "";
+        content: '';
         display: inline-block;
         position: absolute;
         background-color: var(--btn-close-c);

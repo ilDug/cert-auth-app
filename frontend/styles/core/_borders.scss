@@ -1,5 +1,5 @@
-@use "sass:color";
-@use "colors" as c;
+@use 'sass:color';
+@use 'colors' as c;
 
 // COLORS
 @each $tint, $color in c.$theme {

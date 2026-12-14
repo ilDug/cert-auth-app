@@ -1,42 +1,41 @@
-import { HttpClient, HttpErrorResponse, HttpParams, httpResource } from '@angular/common/http';
-import { Injectable, computed, effect, inject, linkedSignal, signal } from '@angular/core';
-// import { Certificate, CertificateSigningRequest } from '../classes';
-import { Certificate, CertificateSigningRequest } from '../interfaces';
-import { catchError, of, map, tap, finalize, lastValueFrom, Observable } from 'rxjs';
+import type { HttpErrorResponse } from "@angular/common/http";
+import { HttpClient, httpResource } from "@angular/common/http";
+import { computed, Injectable, inject, linkedSignal } from "@angular/core";
+import { finalize, type Observable } from "rxjs";
+import type { CertificateInfo, LeafCertificateInputModel } from "../interfaces";
 
 @Injectable({
-    providedIn: 'root'
+	providedIn: "root",
 })
 export class CertificatesService {
-    private http = inject(HttpClient);
+	private http = inject(HttpClient);
 
-    #parser = (response: Certificate[]) => response.map(item => ({
-        ...item,
-        exp_date: new Date(item.exp_date),
-        revoke_date: item.revoke_date ? new Date(item.revoke_date) : null
-    }))
+	#parser = (response: any[]): CertificateInfo[] =>
+		response.map((item) => ({
+			...item,
+			expDate: new Date(item.expDate),
+		}));
 
+	resource = httpResource<CertificateInfo[]>(() => `/api/server/certificates`, {
+		defaultValue: [],
+		parse: this.#parser,
+	});
+	list = this.resource.value;
+	PENDING = linkedSignal<boolean>(() => this.resource.isLoading());
+	ERROR = computed(() => {
+		const response = this.resource.error() as HttpErrorResponse;
+		return response?.error?.error ?? null;
+	});
 
-    resource = httpResource<Certificate[]>(() => `/api/certificates`, { defaultValue: [], parse: this.#parser })
-    list = this.resource.value
-    PENDING = linkedSignal<boolean>(() => this.resource.isLoading())
-    ERROR = this.resource.error
+	/** method to INSERT object to server */
+	add(model: LeafCertificateInputModel): Observable<boolean> {
+		this.PENDING.set(true);
+		return this.http.post<boolean>(`/api/server/certificates`, model).pipe(finalize(() => this.resource.reload()));
+	}
 
-    /** method to INSERT object to server */
-    add(csr: CertificateSigningRequest): Observable<string> {
-        this.PENDING.set(true);
-        return this.http.post(`/api/generate/certificate`, csr, { responseType: 'text' as 'text' })
-            .pipe(
-                finalize(() => this.resource.reload())
-            )
-    }
-
-    /** method to DELETE object from server */
-    remove(subject: string): Observable<boolean> {
-        this.PENDING.set(true);
-        return this.http.delete<boolean>(`/api/erase/certificate/${subject}`)
-            .pipe(
-                finalize(() => this.resource.reload())
-            )
-    }
+	/** method to DELETE object from server */
+	remove(commonName: string): Observable<boolean> {
+		this.PENDING.set(true);
+		return this.http.delete<boolean>(`/api/server/certificates/${commonName}`).pipe(finalize(() => this.resource.reload()));
+	}
 }

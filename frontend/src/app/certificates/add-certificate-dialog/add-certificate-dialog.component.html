@@ -1,45 +1,110 @@
 <h2 class="t-main px-5 mt-3">New Certificate</h2>
 
-<form novalidate (submit)="addCertificate($event)">
-  <mat-dialog-content class="px-5">
-    <div class="field">
-      <label for="subject">FQDN</label>
-      <input type="text" id="subject" placeholder="common name" [formField]="form.subject" />
-      @if (form.subject().errors().length > 0 && form.subject().touched) {
-        <div class="error">
-          {{ form.subject().errors()[0].message }}
+<form novalidate>
+    <mat-dialog-content class="px-5">
+        <div class="field">
+            <label for="commonName">FQDN</label>
+            <input
+                type="text"
+                id="commonName"
+                placeholder="common name"
+                [formField]="form.commonName"
+            />
+            @if (form.commonName().errors().length > 0 && form.commonName().touched()) {
+                <div class="error">{{ form.commonName().errors()[0].message }}</div>
+            }
         </div>
-      }
-    </div>
 
-    <div class="field">
-      <label for="days">Validity [days]</label>
-      <input
-        type="number"
-        id="days"
-        placeholder="expiration [days, min 2]"
-        [formField]="form.days"
-      />
-      @if (form.days().errors().length > 0 && form.days().touched) {
-        <div class="error">
-          {{ form.days().errors()[0].message }}
+        <div class="flex g-2 align-end justify-end">
+            <div class="field">
+                <label for="days">Validity [days]</label>
+                <input
+                    type="number"
+                    id="days"
+                    placeholder="expiration [days, min 2]"
+                    [formField]="form.days"
+                />
+                @if (form.days().errors().length > 0 && form.days().touched()) {
+                    <div class="error">{{ form.days().errors()[0].message }}</div>
+                }
+            </div>
+
+            <div class="field">
+                <mat-checkbox color="secondary" [formField]="form.wildcard">Wildcard</mat-checkbox>
+            </div>
         </div>
-      }
-    </div>
+        <div class="field">
+            <label for="altNames">Alternative Names [comma separated]</label>
+            <input
+                type="text"
+                id="altNames"
+                placeholder="comma separated"
+                [formField]="form.altNames"
+            />
+        </div>
+        <div class="field">
+            <label for="organization">Organization</label>
+            <input
+                type="text"
+                id="organization"
+                placeholder="organization"
+                [formField]="form.organization"
+            />
+            @if (form.organization().errors().length > 0 && form.organization().touched()) {
+                <div class="error">{{ form.organization().errors()[0].message }}</div>
+            }
+        </div>
 
-    <div class="field">
-      <mat-checkbox color="secondary" [formField]="form.wildcard">Wildcard</mat-checkbox>
-    </div>
-  </mat-dialog-content>
+        <div class="field">
+            <label for="organizationalUnit">Organizational Unit</label>
+            <input
+                type="text"
+                id="organizationalUnit"
+                placeholder="organizational unit"
+                [formField]="form.organizationalUnit"
+            />
+            @if (
+                form.organizationalUnit().errors().length > 0 && form.organizationalUnit().touched()
+            ) {
+                <div class="error">{{ form.organizationalUnit().errors()[0].message }}</div>
+            }
+        </div>
 
-  <div class="p-5 justify-end flex g-3">
-    <a class="btn" [mat-dialog-close]>
-      <i class="fa-light fa-times me-1" mat-dialog-close></i>
-      Cancel
-    </a>
-    <button class="btn btn-main" type="submit" [disabled]="form().invalid()">
-      <i class="fa-light fa-save me-1"></i>
-      Add
-    </button>
-  </div>
+        <div class="field">
+            <label for="country">Country</label>
+            <input type="text" id="country" placeholder="country" [formField]="form.country" />
+            @if (form.country().errors().length > 0 && form.country().touched()) {
+                <div class="error">{{ form.country().errors()[0].message }}</div>
+            }
+        </div>
+        <div class="field">
+            <label for="state">State</label>
+            <input type="text" id="state" placeholder="state" [formField]="form.state" />
+            @if (form.state().errors().length > 0 && form.state().touched()) {
+                <div class="error">{{ form.state().errors()[0].message }}</div>
+            }
+        </div>
+
+        <div class="field">
+            <label for="locality">Locality</label>
+            <input type="text" id="locality" placeholder="locality" [formField]="form.locality" />
+            @if (form.locality().errors().length > 0 && form.locality().touched()) {
+                <div class="error">{{ form.locality().errors()[0].message }}</div>
+            }
+        </div>
+    </mat-dialog-content>
+
+    <div class="p-5 justify-end flex g-3">
+        @if (form().errors().length > 0) {
+            <div class="t-error">Form has errors {{ form().errors()[0].message }}</div>
+        }
+        <a class="btn" [mat-dialog-close]>
+            <i class="fa-light fa-times me-1" mat-dialog-close></i>
+            Cancel
+        </a>
+        <button class="btn btn-main" type="submit" (click)="addCertificate($event)">
+            <i class="fa-light fa-save me-1"></i>
+            Add
+        </button>
+    </div>
 </form>

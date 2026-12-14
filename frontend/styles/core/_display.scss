@@ -1,5 +1,5 @@
-@use "breakpoints" as bp;
-@use "mixins" as *;
+@use 'breakpoints' as bp;
+@use 'mixins' as *;
 
 .w-100 {
     width: 100% !important;
@@ -14,8 +14,8 @@
     height: auto !important;
 }
 
-@each $breakpoint, $width in bp.$bp{
-    .max-w-#{$breakpoint}{
+@each $breakpoint, $width in bp.$bp {
+    .max-w-#{$breakpoint} {
         margin: auto;
         max-width: $width;
     }

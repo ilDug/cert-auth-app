@@ -1,170 +1,121 @@
-import { HttpClient, HttpErrorResponse, HttpEvent, HttpEventType } from "@angular/common/http";
-import { Injectable, inject, signal } from "@angular/core";
-import { Observable, catchError, delay, filter, forkJoin, map, merge, of, tap } from "rxjs";
-import { UploadOptions } from "./upload-options.class";
+import { HttpClient, HttpErrorResponse, HttpEventType } from "@angular/common/http";
+import { inject, type OnDestroy, Service, signal } from "@angular/core";
+import { catchError, defaultIfEmpty, defer, filter, finalize, forkJoin, map, merge, type Observable, takeUntil, tap, throwError } from "rxjs";
 import { UploadItem } from "./upload-item";
+import { UPLOAD_OPTIONS } from "./upload-options";
 
-@Injectable()
-export class UploadService {
-    #http = inject(HttpClient);
+@Service()
+export class UploadService implements OnDestroy {
+	#http = inject(HttpClient);
 
-    endpoint: string = null;
+	uploadOptions = inject(UPLOAD_OPTIONS);
 
-    items = signal<UploadItem[]>([]);
+	/** The list of files to be uploaded. */
+	items = signal<UploadItem[]>([]);
 
-    //opzioni di caricamento
-    uploadOptions: UploadOptions;
+	/** Adds a file to the upload list after validating it against the upload options. */
+	addFileToList(file: File) {
+		const config = this.uploadOptions;
 
-    /******************************************************************** */
-    // FILES MANAGER
-    addFileToList(file: File) {
-        if (!this.checkFilesNumber()) {
-            throw new Error('UploadService: max number of files reached');
-        }
+		if (this.items().length >= config.maxFilesNum) {
+			throw new Error("UploadService: max number of files reached");
+		}
 
-        if (!this.checkFileExtension(file)) {
-            throw new Error(`UploadService: file extension not supported. ALLOWED EXT: ${JSON.stringify(this.uploadOptions.validExtensions)}`);
-        }
+		const extension = file.name.includes(".") ? file.name.split(".").pop()?.toLowerCase() : "";
+		if (!config.validExtensions.some((value) => value.toLowerCase() === extension)) {
+			throw new Error(`UploadService: file extension not supported. ALLOWED EXT: ${JSON.stringify(config.validExtensions)}`);
+		}
+		if (file.size > config.maxFileSize) {
+			throw new Error(`UploadService: file is too big to be uploaded. MAX SIZE: ${config.maxFileSize / 1000} kb.`);
+		}
 
-        if (!this.checkFileDimension(file)) {
-            throw new Error(`UploadService: file is too big to be uploaded. MAX SIZE: ${this.uploadOptions.maxFileSize / 1000} kb.`);
-        }
+		this.items.update((items) => [...items, new UploadItem(file, config.prefix)]);
+	}
 
-        this.items.update(items => [...items, new UploadItem(file)]);
-    }
+	/** removes a file from the upload list and unsubscribes from it to cancel any ongoing upload */
+	removeFileFromList(item: UploadItem) {
+		if (!this.items().includes(item)) return;
+		item.abortUploadProcess();
+		this.items.update((items) => items.filter((current) => current !== item));
+	}
 
-    // rimuove un file dalla lista
-    removeFileFromList(item: UploadItem) {
-        const i = this.items().indexOf(item);
-        if (i < 0) return;
-        this.items()[i].unsubscribe();
-        this.items.update(items => {
-            items.splice(i, 1);
-            return [...items]
-        });
-    }
+	/** Clears the upload list and unsubscribes from all items. */
+	clearItemList() {
+		for (const item of this.items()) item.abortUploadProcess();
+		this.items.set([]);
+	}
 
-    // elimina tutti i file dalla lista
-    clearItemList() {
-        this.items().forEach(item => item.unsubscribe());
-        this.items.set([]);
-    }
+	ngOnDestroy() {
+		this.clearItemList();
+	}
 
-    /******************************************************************** */
-    // CHECKERS
+	uploadItem(item: UploadItem, endpoint: string): Observable<unknown> {
+		if (!endpoint) throw new Error("UploadService: endpoint not set");
 
-    // metodo privato che controlla il file passato come argomento per vedere se corrisponde alle regole di caricamento
-    private checkFileExtension(file: File): boolean {
-        // recupera l'estensione del file
-        const extension = file.name
-            .split('.')
-            .splice(-1)[0]
-            .toLowerCase();
+		return defer(() => {
+			if (item.pending()) throw new Error("UploadService: file already uploading");
 
-        return this.uploadOptions.validExtensions.includes(extension); // controlla se l'estensione è supportata
-    }
+			item.initializeUpload();
+			const formData = new FormData();
+			formData.append("file", item.file(), item.filename());
 
-    // metodo privato che controlla la dimensione del file passato come argomento
-    private checkFileDimension(file: File): boolean {
-        return file.size <= this.uploadOptions.maxFileSize; // controlla la dimensione del file
-    }
+			return this.#http
+				.post<unknown>(endpoint, formData, {
+					reportProgress: true,
+					observe: "events",
+				})
+				.pipe(
+					tap((event) => {
+						if (event.type === HttpEventType.UploadProgress && event.total) {
+							item.progress.set(Math.min(100, Math.round((100 * event.loaded) / event.total)));
+						}
+						if (event.type === HttpEventType.Response) {
+							item.progress.set(100);
+							item.status.set("SUCCESS");
+						}
+					}),
+					filter((event) => event.type === HttpEventType.Response),
+					map((event) => event.body),
+					catchError((error: unknown) => {
+						item.status.set("FAIL");
+						item.error.set(getUploadErrorMessage(error));
+						return throwError(() => error);
+					}),
+					takeUntil(item.cancelled$),
+					finalize(() => {
+						if (item.pending()) item.status.set(null);
+					}),
+				);
+		});
+	}
 
+	uploadAll(endpoint: string, waitAtTheEnd = false): Observable<unknown> {
+		if (!endpoint) throw new Error("UploadService: endpoint not set");
 
-    // metodo privato che controlla il numero di file caricati
-    private checkFilesNumber(): boolean {
-        return this.items().length < this.uploadOptions.maxFilesNum;
-    }
+		return defer(() => {
+			const requests = this.items()
+				.filter((item) => !item.completed() && !item.pending())
+				.map((item) => this.uploadItem(item, endpoint));
+			if (!waitAtTheEnd) return merge(...requests);
 
+			const cancelled = Symbol("cancelled");
+			return forkJoin(requests.map((request) => request.pipe(defaultIfEmpty(cancelled)))).pipe(
+				map((results) => results.filter((result) => result !== cancelled)),
+				filter((results) => results.length > 0),
+			);
+		});
+	}
+}
 
-    /******************************************************************** */
-    // UPLOAD HANDLERS
-
-    /** intercetta gli eventi PROGRESS ed aggiorna il Subject progress dell' UploadSet */
-    protected handleProgressResponse = (item: UploadItem) => (event: HttpEvent<any>) => {
-        if (event.type == HttpEventType.UploadProgress) {
-            // calculate the progress percentage
-            const percentDone = Math.round(100 * event.loaded / event.total);
-            // pass the percentage into the progress-stream
-            item.progress$.next(percentDone);
-
-            console.log(`UPLOAD PROGRESS EVENT: ${percentDone}`);
-
-            return null;
-        } else return event // se non è un evento di progress ritorna l'evento
-    }
-
-    // intercetta l'evento di risposta finale
-    protected handleFinalResponse = (item: UploadItem) => (event: HttpEvent<any>) => {
-        if (event.type == HttpEventType.Response) {
-            const result = event.body;
-
-            /** se il file è caricato il server resituisce un codice 200 */
-            if (result) item.progress$.complete();
-
-            console.log(`UPLOAD FINAL EVENT: ${result}`);
-
-            return result
-        } else return event // se non è un evento di risposta ritorna l'evento 
-    }
-
-    // intercetta l'evento di errore
-    protected handleErrorResponse = (item: UploadItem) => (err: HttpErrorResponse): Observable<null> => {
-        /** problemi di caricamento */
-        item.progress$.error(err.error);
-
-        console.log(`UPLOAD ERROR EVENT: ${err.error}`);
-        console.log(err);
-        return of(null);
-    }
-
-    /******************************************************************** */
-    // UPLOAD METHODS
-
-    uploadItem(item: UploadItem): Observable<any> {
-        if (!this.endpoint)
-            throw new Error('UploadService: endpoint not set');
-
-        const formData = new FormData();
-        formData.append('file', item.file(), item.filename());
-
-        const req = this.#http.post(this.endpoint, formData, {
-            reportProgress: true,
-            observe: 'events'
-        });
-
-        const _ = req.pipe(
-            /** filtra solo gli eventi UploadProgress e Response*/
-            filter((event: HttpEvent<any>) => [HttpEventType.UploadProgress, HttpEventType.Response].includes(event.type)),
-
-            /** intercetta l'evento di progress */
-            map(this.handleProgressResponse(item)),
-
-            /** filtra solo gli eventi Response */
-            filter((event: HttpEvent<any>) => !!event && event.type == HttpEventType.Response),
-
-            /** elabora le riposte di errore */
-            catchError(this.handleErrorResponse(item)),
-
-
-            /** filtra le risposte non nulle */
-            filter(res => res !== null),
-
-            /** intercetta l'evento di risposta finale */
-            map(this.handleFinalResponse(item)),
-        )
-
-        console.log(req);
-        return _;
-    }
-
-
-    uploadAll(waitAtTheEnd: boolean = false): Observable<any> | Observable<any[]> {
-        const requests = this.items()
-            .filter(item => !item.completed())
-            .map(item => this.uploadItem(item));
-
-        return waitAtTheEnd
-            ? forkJoin(requests) /** emette alla  fine */
-            : merge(...requests)/** emette uno alla volta */
-    }
+export function getUploadErrorMessage(error: unknown): string {
+	if (error instanceof HttpErrorResponse) {
+		const body: unknown = error.error;
+		if (typeof body === "string" && body) return body;
+		if (body && typeof body === "object") {
+			if ("message" in body && typeof body.message === "string") return body.message;
+			if ("error" in body && typeof body.error === "string") return body.error;
+		}
+		return error.message;
+	}
+	return error instanceof Error ? error.message : String(error);
 }

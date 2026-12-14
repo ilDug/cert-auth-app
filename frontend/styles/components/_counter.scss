@@ -1,7 +1,7 @@
 $counter-height: 50px;
 
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
@@ -38,7 +38,7 @@ input[type="number"]::-webkit-outer-spin-button {
             width: calc($counter-height / 2);
             padding: 0;
             color: var(--c-gray-600);
-            background-color:var(--c-gray-300);
+            background-color: var(--c-gray-300);
         }
     }
 }

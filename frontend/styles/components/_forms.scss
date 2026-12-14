@@ -1,5 +1,5 @@
 select,
-input:not([type="checkbox"]),
+input:not([type='checkbox']),
 textarea {
     // background-color: white;
 
@@ -37,7 +37,7 @@ textarea {
     margin-bottom: 1rem;
 
     select,
-    input:not([type="checkbox"]),
+    input:not([type='checkbox']),
     textarea {
         // appearance: none;
         display: inline-block;
@@ -63,7 +63,8 @@ textarea {
             outline: 0;
         }
 
-        &.ng-invalid.ng-touched, &.invalid {
+        &.ng-invalid.ng-touched,
+        &.invalid {
             border-color: var(--c-error);
         }
     }

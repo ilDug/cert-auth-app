@@ -1,83 +1,85 @@
-import { Directive, effect, inject, input, output, signal } from '@angular/core';
-import { UploadOptions } from './upload-options.class';
-import { UploadService } from './upload.service';
+import { Directive, inject, output, signal } from "@angular/core";
+import { UploadService } from "./upload.service";
+import { UPLOAD_OPTIONS } from "./upload-options";
 
 @Directive({
-    selector: '[UploadArea]',
-    standalone: true,
-    host: {
-        '(drop)': 'onDrop($event)', // evento di drop
-        '(dragover)': 'onDragOver($event)', // evento di dragover
-        '(dragleave)': 'onDragLeave($event)', // evento di dragleave
-        '(click)': 'selectFile()', // evento di click per aprire il filemanager dialog di sistema
-        '[class.drag-hover]': 'isHover()', // classe da aggiungere in caso di hover
-        '[attr.hover]': "isHover() ? '' : null", // attributo da aggiungere in caso di hover
-        '[attr.droppable]': 'true' // aggiunge l'attributo droppable
-    }
+	selector: "[UploadArea]",
+	host: {
+		"(drop)": "onDrop($event)", // evento di drop
+		"(dragover)": "onDragOver($event)", // evento di dragover
+		"(dragleave)": "onDragLeave($event)", // evento di dragleave
+		"(click)": "selectFile()", // evento di click per aprire il filemanager dialog di sistema
+		"(keydown.enter)": "selectFile($event)",
+		"(keydown.space)": "selectFile($event)",
+		"[attr.role]": "'button'",
+		"[attr.tabindex]": "0",
+		"[class.drag-hover]": "isHover()", // classe da aggiungere in caso di hover
+		"[attr.hover]": "isHover() ? '' : null", // attributo da aggiungere in caso di hover
+		"[attr.droppable]": "true", // aggiunge l'attributo droppable
+	},
 })
 export class UploadAreaDirective {
-    // emette il file aggiunto
-    add = output<File>();
+	// opzioni di caricamento
+	config = inject(UPLOAD_OPTIONS);
 
-    // emette errori di aggiunta
-    error = output<string>();
+	// emette il file aggiunto
+	add = output<File>();
 
-    //opzioni di caricamento
-    uploadOptions = input<Partial<UploadOptions>>({});
-    #optionsEffect = effect(() => this.#upload$.uploadOptions = new UploadOptions(this.uploadOptions()));
+	// emette errori di aggiunta
+	error = output<string>();
 
-    // indica se il mouse è sopra l'area di caricamento
-    isHover = signal<boolean>(false);
+	// indica se il mouse è sopra l'area di caricamento
+	isHover = signal<boolean>(false);
 
-    // inject the main service
-    #upload$ = inject(UploadService);
+	// inject the main service
+	#upload$ = inject(UploadService);
 
-    // azioni da eseguire al drop
-    onDrop(event: DragEvent) {
-        const data: DataTransfer = event.dataTransfer; // recupera i dati del drop
-        const file: File = data.files[0]; // recupera il file
+	// azioni da eseguire al drop
+	onDrop(event: DragEvent) {
+		for (const file of Array.from(event.dataTransfer?.files ?? [])) {
+			this.#onAddFile(file);
+		}
 
-        this.#onAddFile(file); // aggiunge il file alla lista
+		this.isHover.set(false); // resetta il flag di hover
+		return false; // prevent default
+	}
 
-        this.isHover.set(false); // resetta il flag di hover
-        return false; // prevent default
-    }
+	// azioni da eseguire al dragover
+	onDragOver(_event: DragEvent) {
+		this.isHover.set(true); // setta il flag di hover
+		return false; // prevent default
+	}
 
-    // azioni da eseguire al dragover
-    onDragOver(event: DragEvent) {
-        this.isHover.set(true); // setta il flag di hover
-        return false; // prevent default
-    }
+	// azioni da eseguire al dragleave
+	onDragLeave(_event: DragEvent) {
+		this.isHover.set(false); // resetta il flag di hover
+		return false; // prevent default
+	}
 
-    // azioni da eseguire al dragleave
-    onDragLeave(event: DragEvent) {
-        this.isHover.set(false); // resetta il flag di hover
-        return false; // prevent default
-    }
+	// azioni da eseguire al click
+	selectFile(event?: Event) {
+		event?.preventDefault();
+		const input: HTMLInputElement = document.createElement("input"); // crea un input
+		input.type = "file"; // setta il tipo di input
+		input.multiple = this.config.maxFilesNum > 1;
+		input.accept = this.config.validExtensions.map((ext) => `.${ext}`).join(",");
 
-    // azioni da eseguire al click
-    selectFile() {
-        const input: HTMLInputElement = document.createElement('input'); // crea un input
-        input.type = 'file'; // setta il tipo di input
+		input.onchange = (_e: Event) => {
+			// azioni da eseguire al cambio del valore dell'input
+			for (const file of Array.from(input.files ?? [])) this.#onAddFile(file);
+		};
+		input.click(); // simula il click sull'input
+	}
 
-        input.onchange = (e: Event) => { // azioni da eseguire al cambio del valore dell'input
-            const file: File = input.files[0]; // recupera il file
-            this.#onAddFile(file); // aggiunge il file alla lista
-        }
-        input.click(); // simula il click sull'input
-
-    }
-
-    // azioni da eseguire all'aggiunta di un file
-    #onAddFile(file: File) {
-        try {
-            this.#upload$.addFileToList(file); // aggiunge il file alla lista
-            this.add.emit(file); // emette il file
-        } catch (e) {
-            this.error.emit(e.message); // emette l'errore
-            return false; // prevent default
-        }
-    }
-
-
+	// azioni da eseguire all'aggiunta di un file
+	#onAddFile(file: File) {
+		try {
+			this.#upload$.addFileToList(file); // aggiunge il file alla lista
+			this.add.emit(file); // emette il file
+		} catch (e: unknown) {
+			if (!(e instanceof Error)) throw e;
+			this.error.emit(e.message); // emette l'errore
+			return false; // prevent default
+		}
+	}
 }

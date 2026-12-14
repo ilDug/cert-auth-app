@@ -1,14 +1,33 @@
-export interface Certificate {
-    status: string;
-    exp_date: Date;
-    revoke_date: Date;
-    serial: number;
-    filename_unknown: string;
-    common_name: string;
+export interface CertificateInfo {
+	commonName: string;
+	serial: number;
+	fingerprint: string;
+	expDate: Date;
+	subject: string;
+	altNames: string[];
+	isExpired: boolean;
 }
 
-export interface CertificateSigningRequest {
-    subject: string;
-    alt_names: string[];
-    days: number;
+export interface Certificate extends CertificateInfo {
+	crtPem: string;
+	fullchainPem: string;
+	keyPem: string;
+	pubPem: string;
+	crt: string;
+	key: string;
+}
+
+export interface CertificateInputModel {
+	country: string;
+	state?: string;
+	locality?: string;
+	organization: string;
+	organizationalUnit?: string;
+	commonName: string;
+}
+
+export interface LeafCertificateInputModel extends CertificateInputModel {
+	days: number;
+	wildcard: boolean;
+	altNames: string[];
 }
