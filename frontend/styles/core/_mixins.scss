@@ -21,7 +21,7 @@
 
 @mixin media-only($val) {
     $min: map.get($bp, $val);
-    $keys: map-keys($bp);
+    $keys: map.keys($bp);
     $i: list.index($keys, $val);
 
     @if list.length($keys) > $i {
