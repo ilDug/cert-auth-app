@@ -4,9 +4,10 @@ import { FormField, form, required, schema, submit } from "@angular/forms/signal
 import { Router } from "@angular/router";
 import type { CertificateInputModel } from "@app/core";
 import { catchError, lastValueFrom, map, of, tap } from "rxjs";
+import { BuilderAlert } from "../components/builder-alert/builder-alert";
 
 @Component({
-	imports: [FormField],
+    imports: [FormField, BuilderAlert],
 	selector: "ca-intermediate",
 	styles: ``,
 	templateUrl: "./intermediate.html",

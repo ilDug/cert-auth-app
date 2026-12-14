@@ -5,9 +5,10 @@ import { Router } from "@angular/router";
 import type { CertificateInputModel } from "@app/core/interfaces";
 import { NgxToastService } from "@ildug/ngx-toast";
 import { catchError, lastValueFrom, map, of, tap } from "rxjs";
+import { BuilderAlert } from "../components/builder-alert/builder-alert";
 
 @Component({
-	imports: [FormField],
+    imports: [FormField, BuilderAlert],
 	selector: "ca-root",
 	styles: ``,
 	templateUrl: "./root.html",
