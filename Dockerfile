@@ -27,23 +27,15 @@ COPY backend/.python-version ./
 RUN uv sync  --frozen
 COPY backend/ ./
 
-COPY --from=frontend-builder /frontend/dist/ca/browser /app/browser
+COPY --from=frontend-builder /frontend/dist/ca/browser ./browser
 
 # crea in modo dinamico la versione dell'app
 # e la scrive nel file src/app/core/constants/version.ts
-RUN echo "API_VERSION = '$API_VERSION'" > app/core/version.py
+RUN echo "API_VERSION = '$API_VERSION'" > src/core/version.py
 
 ENV SECURITY_TOKEN=NOT_SET
 ENV MODE=production
 
 VOLUME ["/app/PKI"]
 EXPOSE 8000
-CMD ["uv",  "run", "fastapi", "run", "app/main.py", "--proxy-headers", "--port", "8000"]
-
-
-# USAGE
-# Build the Docker image
-# docker build -t cert-auth:latest .
-
-# Run the Docker container
-# docker run -p 8000:8000 -v ./PKI:/app/PKI --env MODE=PRODUCTION --env SECURITY_TOKEN="ciaiciaicaiciaicia" cert-auth:latest
+CMD ["uv",  "run", "fastapi", "run", "src/main.py", "--proxy-headers", "--port", "8000"]
