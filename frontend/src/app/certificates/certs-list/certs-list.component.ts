@@ -5,7 +5,7 @@ import { CertificatesService, Loader } from "@app/core";
 
 @Component({
 	selector: "ca-certs-list",
-    imports: [CommonModule, RouterModule, DatePipe, Loader],
+	imports: [CommonModule, RouterModule, DatePipe, Loader],
 	templateUrl: "./certs-list.component.html",
 	styles: ``,
 })

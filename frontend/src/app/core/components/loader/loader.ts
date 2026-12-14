@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component } from "@angular/core";
 
 @Component({
-    imports: [],
-    selector: 'ca-loader',
-    styles: `
+	imports: [],
+	selector: "ca-loader",
+	styles: `
         .loader {
             --color-1: #b3b3b3;
             --color-2: #9d6ed3;
@@ -60,6 +60,6 @@ import { Component } from '@angular/core';
             }
         }
     `,
-    template: ` <span class="loader"></span> `,
+	template: ` <span class="loader"></span> `,
 })
 export class Loader {}

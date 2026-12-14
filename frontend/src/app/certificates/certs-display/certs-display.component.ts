@@ -10,7 +10,7 @@ import { NgxConfirmDirective } from "@ildug/ngx-confirm";
 
 @Component({
 	selector: "ca-certs-display",
-    imports: [CommonModule, CdkCopyToClipboard, MatTooltip, PemDownloadDirective, RouterLink, NgxConfirmDirective, Loader],
+	imports: [CommonModule, CdkCopyToClipboard, MatTooltip, PemDownloadDirective, RouterLink, NgxConfirmDirective, Loader],
 	templateUrl: "./certs-display.component.html",
 	styles: `
         .description {

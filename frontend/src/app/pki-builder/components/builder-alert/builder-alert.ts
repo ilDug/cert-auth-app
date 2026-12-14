@@ -1,15 +1,15 @@
-import { Component, ElementRef, inject, output, TemplateRef, ViewContainerRef } from '@angular/core';
+import { Component, ElementRef, inject } from "@angular/core";
 
 @Component({
-    imports: [],
-    selector: 'ca-builder-alert',
-    styles: ``,
-    templateUrl: './builder-alert.html',
+	imports: [],
+	selector: "ca-builder-alert",
+	styles: ``,
+	templateUrl: "./builder-alert.html",
 })
 export class BuilderAlert {
-    elRef = inject(ElementRef);
+	elRef = inject(ElementRef);
 
-    close(){
-        this.elRef.nativeElement.remove();
-    }
+	close() {
+		this.elRef.nativeElement.remove();
+	}
 }

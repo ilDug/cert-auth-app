@@ -7,7 +7,7 @@ import { catchError, lastValueFrom, map, of, tap } from "rxjs";
 import { BuilderAlert } from "../components/builder-alert/builder-alert";
 
 @Component({
-    imports: [FormField, BuilderAlert],
+	imports: [FormField, BuilderAlert],
 	selector: "ca-intermediate",
 	styles: ``,
 	templateUrl: "./intermediate.html",

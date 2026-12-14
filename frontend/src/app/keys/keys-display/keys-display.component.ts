@@ -4,13 +4,13 @@ import { httpResource } from "@angular/common/http";
 import { Component, computed, input, signal } from "@angular/core";
 import { MatTooltip } from "@angular/material/tooltip";
 import { RouterLink } from "@angular/router";
+import { Loader } from "@app/core";
 import type { Certificate } from "@app/core/interfaces";
 import { PemDownloadDirective } from "../../core/pem-download.directive";
-import { Loader } from "@app/core";
 
 @Component({
 	selector: "ca-keys-display",
-    imports: [CommonModule, CdkCopyToClipboard, MatTooltip, PemDownloadDirective, RouterLink, Loader],
+	imports: [CommonModule, CdkCopyToClipboard, MatTooltip, PemDownloadDirective, RouterLink, Loader],
 	templateUrl: "./keys-display.component.html",
 	styles: ``,
 })

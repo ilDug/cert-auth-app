@@ -9,7 +9,7 @@ import type { PkiDetails } from "@app/core/interfaces";
 import { NgxToastService } from "@ildug/ngx-toast";
 
 @Component({
-    imports: [RouterLink, CdkCopyToClipboard, MatTooltip, DatePipe, Loader],
+	imports: [RouterLink, CdkCopyToClipboard, MatTooltip, DatePipe, Loader],
 	selector: "ca-certification-authority",
 	styles: ``,
 	templateUrl: "./certification-authority.html",

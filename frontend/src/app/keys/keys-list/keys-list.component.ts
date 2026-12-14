@@ -4,7 +4,7 @@ import { KeysService, Loader } from "../../core";
 
 @Component({
 	selector: "ca-keys-list",
-    imports: [RouterModule, Loader],
+	imports: [RouterModule, Loader],
 	templateUrl: "./keys-list.component.html",
 	styles: ``,
 })
