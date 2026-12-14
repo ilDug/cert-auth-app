@@ -25,7 +25,6 @@ docker run -d \
   --publish 8000:8000 \
   --volume /path/to/pki:/app/PKI \
   --volume /etc/localtime:/etc/localtime:ro \
-  --env MODE=PRODUCTION \
   --env TZ=Europe/Rome \
   --env SECURITY_TOKEN=$(openssl rand -hex 32) \
   --network proxy \
@@ -44,7 +43,6 @@ docker run -d \
   --volume /path/to/pki:/app/PKI \
   --volume /etc/localtime:/etc/localtime:ro \
   --network proxy \
-  --env MODE=PRODUCTION \
   --env TZ=Europe/Rome \
   --env SECURITY_TOKEN=$(openssl rand -hex 32) \
   --label "traefik.enable=true" \
@@ -67,7 +65,6 @@ docker service create \
   --replicas 1 \
   --mount type=bind,source=/path/to/pki,target=/app/PKI \
   --mount type=bind,source=/etc/localtime,target=/etc/localtime,readonly \
-  --env MODE=PRODUCTION \
   --env TZ=Europe/Rome \
   --env SECURITY_TOKEN=$(openssl rand -hex 32) \
   --network proxy \
