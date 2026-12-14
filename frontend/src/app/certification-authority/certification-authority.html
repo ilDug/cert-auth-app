@@ -33,8 +33,10 @@
         </p>
     </div>
 
-    @if (!intermediateInfoResource.hasValue()) {
-        <p>Loading intermediate certificate info...</p>
+    @if (intermediateInfoResource.isLoading()) {
+        <ca-loader />
+    } @else if (intermediateInfoResource.error()) {
+        <p class="t-error">Error loading intermediate certificate info: {{ intermediateInfoResource.error() }}</p>
     } @else {
         <h2 class="mt-3 t-main">Intermediate Certificate Info</h2>
 

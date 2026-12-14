@@ -5,7 +5,7 @@ import { Component } from '@angular/core';
     selector: 'ca-loader',
     styles: `
         .loader {
-            --color-1: #fff;
+            --color-1: #b3b3b3;
             --color-2: #9d6ed3;
             --size: 1px;
 

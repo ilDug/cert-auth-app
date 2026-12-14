@@ -41,12 +41,6 @@ export class CertsDisplayComponent {
 
 	cert = this.certResource.value;
 
-	// pemResource = httpResource.text<string>(() => `/api/display/certificate/pem/${this.subject()}`)
-	// infoResource = httpResource.text<string>(() => `/api/display/certificate/info/${this.subject()}`)
-
-	// pem = this.pemResource.value;
-	// info = this.infoResource.value;
-
 	remove() {
 		this.certs$.remove(this.subject()).subscribe(() => this.router.navigate(["/certificates"]));
 	}

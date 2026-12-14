@@ -4,12 +4,12 @@ import { httpResource } from "@angular/common/http";
 import { Component, inject } from "@angular/core";
 import { MatTooltip } from "@angular/material/tooltip";
 import { RouterLink } from "@angular/router";
-import { PKIService } from "@app/core";
+import { Loader, PKIService } from "@app/core";
 import type { PkiDetails } from "@app/core/interfaces";
 import { NgxToastService } from "@ildug/ngx-toast";
 
 @Component({
-	imports: [RouterLink, CdkCopyToClipboard, MatTooltip, DatePipe],
+    imports: [RouterLink, CdkCopyToClipboard, MatTooltip, DatePipe, Loader],
 	selector: "ca-certification-authority",
 	styles: ``,
 	templateUrl: "./certification-authority.html",

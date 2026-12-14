@@ -21,9 +21,9 @@
     </div>
 
     @if (certResource.isLoading()) {
-        <div class="pos-relative bg-gray-900 p-2 br-5">
-            <pre class="t-sm p-2">Loading...</pre>
-        </div>
+        <ca-loader />
+    } @else if (certResource.error()) {
+        <p class="t-error">Error loading keys: {{ certResource.error() }}</p>
     } @else {
         @switch (tab()) {
             @case ('info') {

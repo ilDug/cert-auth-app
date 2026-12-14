@@ -1,5 +1,5 @@
 @if (keys.pending()) {
-    <p>Loading keys...</p>
+    <ca-loader/>
 } @else if (keys.error()) {
     <p class="t-error">Error loading keys: {{ keys.error() }}</p>
 } @else {

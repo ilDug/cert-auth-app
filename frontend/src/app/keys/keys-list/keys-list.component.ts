@@ -1,10 +1,10 @@
 import { Component, inject } from "@angular/core";
 import { RouterModule } from "@angular/router";
-import { KeysService } from "../../core";
+import { KeysService, Loader } from "../../core";
 
 @Component({
 	selector: "ca-keys-list",
-	imports: [RouterModule],
+    imports: [RouterModule, Loader],
 	templateUrl: "./keys-list.component.html",
 	styles: ``,
 })
