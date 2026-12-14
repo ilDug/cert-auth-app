@@ -1,6 +1,8 @@
 api2/
 backend/browser/
 
+.ruff_cache/
+
 pki/
 import/
 .DS_Store

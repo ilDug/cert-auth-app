@@ -115,14 +115,16 @@ class Pki:
 
     async def show_issuer(self) -> PkiDetails:
         """Show the issuer INTERMEDIATE CA certificate details."""
+
         def run_cert_show():
             crt = self.path.INTERMEDIATE_CRT
             cmd = cmds.parse_cmd(cmds.CRT_SHOW, {"crtpath": crt})
-            return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+            return subprocess.run(
+                cmd, capture_output=True, text=True, check=True
+            ).stdout
 
         details_raw, info = await asyncio.gather(
-            ca_details(self.path),
-            asyncio.to_thread(run_cert_show)
+            ca_details(self.path), asyncio.to_thread(run_cert_show)
         )
 
         details = PkiDetails(**details_raw)

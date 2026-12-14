@@ -39,7 +39,6 @@ When running the application behind a reverse proxy, make sure to configure the 
 
 ```bash 
 docker run -d \
-  --publish 8000:8000 \
   --volume /path/to/pki:/app/PKI \
   --volume /etc/localtime:/etc/localtime:ro \
   --network proxy \
@@ -61,7 +60,6 @@ or run a a **service**
 ```bash 
 docker service create \
   --name cert-auth-app \
-  --publish 8000:8000 \
   --replicas 1 \
   --mount type=bind,source=/path/to/pki,target=/app/PKI \
   --mount type=bind,source=/etc/localtime,target=/etc/localtime,readonly \
