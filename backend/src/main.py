@@ -62,7 +62,7 @@ app.include_router(certificates_router, prefix="/api")
 
 
 # FRONTEND
-if get_settings().MODE != "production":
+if get_settings().MODE == "production":
     app.frontend("/", directory=get_settings().FRONTEND_PATH, fallback="index.html")
 
 
